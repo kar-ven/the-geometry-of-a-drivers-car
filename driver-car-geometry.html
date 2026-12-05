@@ -1,0 +1,755 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Geometry of a Driver's Car</title>
+<meta name="description" content="How to spot a driver's car on paper: hip point, wheelbase, CG, yaw inertia, hip-to-heel, forward vision. 16 cars drawn to scale, from the up! to the McLaren F1 and GMA T.50.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday long read with an engineer's eye: calm prose, exact drawings
+   IDEA a car magazine technical feature printed on drawing paper, with a working GA drawing in the middle
+   PICTURE the interactive side/top/front drawing of 16 cars at one scale; ranked score bars; sight-line diagram
+   COLOUR white paper by day, blueprint navy by night; ink, red for dimensions, blue for comparison
+   TYPE Barlow Condensed for headings, figures and drawing text; Barlow for body
+   LAYOUT 720px reading column, tools and tables break out to 1240px; one sticky row of section links on wide screens */
+:root{color-scheme:light dark;--paper:light-dark(#ffffff,#0c1a2b);--ink:light-dark(#14171c,#dce6f2);--mute:light-dark(#5d6571,#8ea3bb);--faint:light-dark(#d5d9df,#25405c);--body:light-dark(#eef0f3,#122a44);--glass:light-dark(#cdd7e2,#1d4166);--tyre:light-dark(#2a2e35,#06101b);--hi:light-dark(#d7261e,#ff6b5e);--cmp:light-dark(#1d4ed8,#7aa2ff);--panel:light-dark(#f4f5f7,#10243a);--mass:light-dark(#d7261e,#ff5a4e);--seat:light-dark(#1d4ed8,#6b93ff);--chassis:light-dark(#0f8f7e,#35c2ad);--vis:light-dark(#a3abb5,#5f6873)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:64px}
+body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.65 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Barlow Condensed",Barlow,sans-serif;line-height:1.08;letter-spacing:-.01em;margin:0;text-wrap:balance}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(4vw,16px)}
+.col{max-width:720px;margin:0 auto;padding:0 16px}
+.col p,.col li{margin:0 0 14px}
+.col h2{font-size:clamp(30px,4vw,40px);margin:56px 0 14px;padding-top:18px;border-top:2px solid var(--ink)}
+.col h3{font-size:24px;margin:30px 0 8px}
+.col ul,.col ol{padding-left:22px;margin:0 0 16px}
+a{color:var(--ink);text-underline-offset:3px}
+.scroll{overflow-x:auto}
+.est{color:var(--hi)}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--cmp);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.hero{padding:clamp(32px,6vw,72px) 0 24px}
+.hero h1{font-size:clamp(40px,7vw,72px);max-width:14ch}
+.hero .sub{font-size:clamp(19px,2.2vw,23px);color:var(--mute);margin:14px 0 0;max-width:46ch;line-height:1.4}
+.hero .meta{font-size:14px;color:var(--mute);margin-top:18px}
+.toc{position:sticky;top:0;z-index:5;background:var(--paper);border-bottom:1px solid var(--faint)}
+.toc .wrap{display:flex;gap:4px 18px;overflow-x:auto;padding-top:10px;padding-bottom:10px;white-space:nowrap;font:600 15px "Barlow Condensed",sans-serif}
+.toc a{text-decoration:none;color:var(--mute);flex:none}
+.toc a:hover{color:var(--ink)}
+@media(max-width:900px){.toc{position:static}}
+.lead{font-size:20px;line-height:1.55}
+.eq{font:600 22px "Barlow Condensed",sans-serif;text-align:center;margin:8px 0 18px}
+.callout{border-left:4px solid var(--hi);padding:4px 0 4px 16px;margin:20px 0;font-size:19px}
+</style>
+<div class="wrap hero">
+  <h1>The geometry of a driver's car</h1>
+  <p class="sub">How to spot one on paper before you drive it: where you sit, where the mass sits, how the car rotates, and how much road you can see. Sixteen cars, from a VW up! to the McLaren F1, drawn to one scale.</p>
+  <p class="meta">A long read with interactive drawings · All data, estimates and formulas are in the appendix</p>
+</div>
+<nav class="toc" aria-label="Sections"><div class="wrap">
+  <a href="#start">Where this started</a><a href="#seat">Seat and axles</a><a href="#data">Missing numbers</a><a href="#drawing">Drawn to scale</a><a href="#ranking">Ranking</a><a href="#groups">Five groups</a><a href="#beyond">Good vs wow</a><a href="#vision">Forward vision</a><a href="#speed">Speed feel</a><a href="#case">Model 3 vs i3</a><a href="#tall">Tall drivers</a><a href="#measure">Measure it</a><a href="#method">Method</a><a href="#appendix">Data and sources</a>
+</div></nav>
+
+<article>
+<div class="col">
+<h2 id="start">Where this started</h2>
+<p class="lead">Can a few simple measurements tell you whether a car will feel good to drive? Not the power, not the spec-sheet bragging, just the dynamics: how it turns, how it talks to you, how it feels from the seat.</p>
+<p>A natural first guess is two numbers: how high the driver's seat sits off the ground at its lowest setting, and how far the driver sits from the front and rear axles. That turns out to be half right. Following it through leads to a much longer list of measurements, a set of drawings, and a better idea of why some cars feel special and others don't, even when they're fast.</p>
+<p class="callout">Short answer: weight matters most. After that, how low and legs-out you sit, and how tightly the mass is packed around the middle. Where you sit along the wheelbase changes the car's character, not its quality.</p>
+<p>A note on the numbers: most of them aren't published by anyone. Wheelbase, weight, weight split, track and dimensions are published specs. Hip point, centre of gravity height, yaw inertia, roll and forward vision are estimates, marked <span class="est">≈</span> throughout, roughly ±10–15%. Treat close calls as ties.</p>
+
+<h2 id="seat">What seat height and axle position tell you</h2>
+<p>Both are decent proxies, but only partly. They tell you something real about how a car will <em>feel</em>, much less about how it will <em>behave</em>.</p>
+<h3>Seat height</h3>
+<p>Seat height mostly tracks how close you sit to the car's centre of gravity and roll axis. Sit low and roll and pitch move you around less, so the car feels more planted and you feel like you sit <em>in</em> it rather than <em>on</em> it. It's a good proxy for connection, but a weak one for grip or body control.</p>
+<h3>Where you sit between the axles</h3>
+<p>This one is more interesting. A car rotates roughly around its CG, usually near the middle of the wheelbase. Sit close to the rear axle (MX-5, BMW Z4, long-bonnet front-mid-engine cars) and your backside feels the rear start to slide or rotate almost immediately. That's a big part of why those cars feel "talkative". Sit far forward, as in most front-wheel-drive hatchbacks, and you feel the nose turn in, but rear movement reaches you late and muted.</p>
+<h3>What they miss</h3>
+<ul>
+<li>Steering: ratio, weighting, how much you feel through the rim.</li>
+<li>Damping and body control: how the car settles after bumps and during weight transfer.</li>
+<li>Roll stiffness balance and tyres.</li>
+<li>Total weight and polar moment: how much mass sits far from the centre.</li>
+<li>Seat, wheel and pedal alignment, how well the seat holds you, and whether you can see the front corners.</li>
+</ul>
+<p>A low seat on soft, wallowy suspension with numb steering still feels vague. A fairly upright seat on a well-damped car with good steering can feel great, which is why plenty of hot hatches are loved.</p>
+
+<h2 id="data">The numbers nobody publishes</h2>
+<p>The full list of useful measurements looks like this: H-point (hip point) height above the ground, its minimum and maximum, distance from each axle to the H-point, wheelbase, CG height, CG position along the car, and yaw moment of inertia. Only wheelbase is easy to find.</p>
+<ul>
+<li><strong>H-point data</strong> lives in manufacturers' CAD and in SAE J1100 benchmark measurements. J1100 defines codes such as <em>H5</em> (H-point to road) and <em>H30</em> (H-point to heel point), but brochures almost never print them.</li>
+<li><strong>CG height</strong> is measured by NHTSA for its rollover ratings, but only for a few dozen US-market vehicles a year. Its 2023 report covered 37 vehicles, mostly SUVs and pickups.</li>
+<li><strong>Yaw inertia</strong> exists in NHTSA's Light Vehicle Inertial Parameter Database: 496 vehicles, measured up to 1998, behind SAE paywalls.</li>
+<li><strong>CG position along the car</strong> is the one you can work out yourself from axle weights and wheelbase.</li>
+</ul>
+<p>So the tables below combine published specs with careful estimates. Everything is in the <a href="#appendix">appendix</a>, including the formulas.</p>
+</div>
+
+<section class="wrap" id="drawing" style="padding-top:8px">
+<div class="col" style="padding:0"><h2>The cars, drawn to scale</h2>
+<p>Every car is drawn at the same scale and aligned on its front axle, in side, top and front view. Pick a car, choose a second one to compare, and click a parameter to dimension it in red. The body outlines are schematic; the hard points (axles, H-point, heel point, CG, track, seat offset, tyre size) come from the data. The seated figure represents a tall (193 cm), long-legged driver.</p></div>
+<div class="tool">
+  <div class="chips" id="chips"></div>
+  <div class="cmp"><label for="cmpSel">Compare with</label><select id="cmpSel"></select><span class="key"><span><i style="border-color:var(--ink)"></i>selected car</span><span><i style="border-color:var(--cmp);border-top-style:dashed"></i>comparison</span><span><i style="border-color:var(--hi)"></i>active dimension</span></span></div>
+  <div class="grid">
+    <div class="sheet"><div class="fig" id="mainFig"></div></div>
+    <div class="side">
+      <div class="fv"><div class="fig" id="frontFig"></div></div>
+      <div class="params" id="params"></div>
+      <div class="exp" id="exp" aria-live="polite"></div>
+      <div class="tb" id="tb"></div>
+    </div>
+  </div>
+</div>
+
+</section>
+
+<div class="col">
+<h3>A few things the drawing makes obvious</h3>
+<ul>
+<li><strong>Axle position alone doesn't make a driver's car.</strong> The up! puts you further behind the CG than an MX-5 does. Sitting far back only helps if the chassis has something to tell you.</li>
+<li><strong>Hip height is a cleaner split.</strong> The proper sports cars put your hips around 310–390 mm above the road; everything else is 430–540 mm. The EV skateboard floor raises the seat, so in a Model 3 or BMW i3 you sit <em>above</em> a low CG. That's part of why they feel capable but a bit detached.</li>
+<li><strong>Mid-engine cars break the "sit near the rear axle" rule</strong> and are still the benchmark. You sit just ahead of the CG with low yaw inertia, so the car rotates around you rather than behind you. Different feel, not worse.</li>
+<li><strong>Yaw inertia is mostly weight times wheelbase.</strong> The long, heavy saloons have more than double an MX-5's. You feel it as slower, more deliberate turn-in. Click yaw inertia and compare the circles.</li>
+<li><strong>The central seat</strong> in the McLaren F1 and GMA T.50 puts you on the centreline, so the car feels the same in left and right corners, and you sit on the roll axis. That's a big part of why owners say they feel like they're wearing the car.</li>
+</ul>
+</div>
+
+<section class="wrap" id="ranking">
+<div class="col" style="padding:0"><h2>A driver's-car score</h2>
+<p>To rank the cars, each measure is scaled from worst to best across all sixteen, then weighted. The bars show where each car earns its points. Change the filters to find the best 2-seater, 4-seater or budget pick, or move the sliders if you value things differently. Hip position relative to the CG isn't scored: it changes how the car talks to you, not how good it is.</p></div>
+<div class="rank">
+  <div class="presets" id="presets">
+    <button data-p="all" aria-pressed="true">All cars</button><button data-p="two">Best 2-seater</button><button data-p="four">Best 4+ seater</button><button data-p="budget">Budget, up to €60k</button><button data-p="lux">Luxury, €60–200k</button><button data-p="hyper">Super luxury, €200k+</button><button data-p="daily">Daily car for a tall driver</button>
+  </div>
+  <div class="filters">
+    <label>Seats <select id="f-seats"><option value="any">Any</option><option value="2">2–3</option><option value="4">4 or more</option></select></label>
+    <label>Price <select id="f-price"><option value="any">Any</option><option value="budget">Up to €60k</option><option value="premium">€60–200k</option><option value="hyper">€200k+</option></select></label>
+    <label>Layout <select id="f-layout"><option value="any">Any</option><option value="mid">Mid-engine</option><option value="frontmid">Front engine RWD</option><option value="fwd">Front-wheel drive</option><option value="ev">Electric</option></select></label>
+    <label><input type="checkbox" id="f-tall"> Not tight for 190 cm+</label>
+    <label><input type="checkbox" id="f-new"> Buy new in NL</label>
+  </div>
+  <p class="find" id="find"></p>
+  <div class="legend"><span><i style="background:var(--mass)"></i>Mass: weight, yaw inertia, centralisation</span><span><i style="background:var(--seat)"></i>Seating: hip height, hip-to-heel</span><span><i style="background:var(--chassis)"></i>Chassis: roll, steering, track vs CG</span><span><i style="background:var(--vis)"></i>Visibility</span></div>
+  <div class="bars" id="bars"></div>
+  <details class="tune"><summary>Change the weighting</summary><div class="sliders" id="sliders"></div><button class="resetW" id="resetW" type="button">Reset weighting</button></details>
+</div>
+
+</section>
+
+<div class="col">
+<h2 id="groups">Five groups</h2>
+<p>Based on the numbers, the cars fall into five groups. Three measures do most of the work: <strong>weight, yaw inertia and hip height</strong>. Axle position mainly decides <em>how</em> a car talks to you, not <em>how well</em>.</p>
+<ol>
+<li><strong>Light, low, rotates around you</strong> (the "wow" group): GMA T.50, McLaren F1, Alpine A110, Honda NSX NA1, Porsche 718 Cayman. A low hip, low yaw inertia, mid-engine, and you sit just ahead of the CG. The F1 and T.50 are the extreme case. The A110 and NA1 get closest on a normal budget, and the A110 is basically a lighter, smaller Cayman with the lowest yaw inertia among the mid-engine cars here.</li>
+<li><strong>Light, low, rear-axle feel</strong>: Mazda MX-5, Toyota GR86. As low and light as group 1, but you sit behind the CG, so the rear talks through your hips. A different flavour, just as engaging, and some people prefer it.</li>
+<li><strong>Sporty layout, more mass</strong>: Toyota Supra, Nissan Z, Honda NSX NC1, BMW M4. The geometry is right, but at 1500–1750 kg the yaw inertia creeps toward saloon territory. Fast and capable, less nimble than the layout suggests. The NSX is the clearest lesson: same layout in the NA1 and NC1, almost 400 kg apart, and the newer one feels much heavier.</li>
+<li><strong>Upright but light</strong>: VW Golf GTI, VW up!. A high seat and front-heavy split, but low mass keeps them nimble. They're fun because they're light, not because of their geometry.</li>
+<li><strong>Big, stable saloons</strong>: BMW 330i, Tesla Model 3, BMW i3 (Neue Klasse). You sit high, the wheelbase is long, and yaw inertia is the highest. Lots of grip and easy to drive quickly, but not driver's cars by these measures.</li>
+</ol>
+<h3>The BMW M4 (G82)</h3>
+<p>The current M4 Competition is a good example of group 3. Compared with a Model 3 it has a lower hip, less hip-to-heel, less roll, more track, and you sit behind the CG so the rear talks through the seat. But at around 1725 kg on a 2857 mm wheelbase, its yaw inertia is almost the same as the Model 3's. Geometrically it's a well-sorted big coupé rather than a light car. Most of what makes it feel special comes from things this method leaves out: the engine, steering and dampers.</p>
+<h3>The BMW i3 (Neue Klasse)</h3>
+<p>The new electric i3 has the highest yaw inertia here by a clear margin, about 25% above a Model 3 and roughly three times an MX-5 or A110. You sit almost exactly on the CG, which is neutral, and fairly high for a saloon (it's 40 mm taller than the G20 3 Series, with a battery floor under the seat). Expect calm, stable turn-in rather than eager rotation, however good BMW's chassis tuning is.</p>
+
+<h2 id="beyond">What separates good from wow</h2>
+<p>If you had to pick one number for "driver's car", it would be <strong>weight</strong>. Light cars need softer springs, smaller tyres, lighter steering and less inertia, so almost everything else gets better along with it. Then hip-to-heel height for how it feels from the seat. Beyond those, these measures separate a good car from a great one:</p>
+<ul>
+<li><strong>Hip-to-heel height (SAE H30).</strong> How far your hips sit above your heels. Sports cars are about 200–250 mm with legs out flat, saloons about 280–320, SUVs 350+. It decides whether you sit in the car or on a chair.</li>
+<li><strong>Mass centralisation (dynamic index).</strong> Actual yaw inertia divided by m·a·b. Below 1 means the mass is packed toward the middle: mid-engine, engine behind the front axle, battery under the seats. It's why the F1 feels lighter than its wheelbase suggests.</li>
+<li><strong>Track vs CG height.</strong> How much weight transfers in corners. Wide and low means less roll and a more planted car.</li>
+<li><strong>Roll gradient</strong> (degrees per g). Some magazines measure it, and it's a good stand-in for body control.</li>
+<li><strong>Steering ratio and response.</strong> Lock-to-lock turns or degrees per g. Quick isn't automatically good: a car with good geometry and slow, numb steering still feels dull, and a very quick rack with little feel can feel nervous.</li>
+<li><strong>Unsprung vs sprung mass.</strong> Big heavy wheels make the ride busier and reduce feedback. EVs and hot hatches on 19–20 inch wheels lose out here.</li>
+<li><strong>Seat offset from the centreline.</strong> Zero in the F1 and T.50, about 330–390 mm in everything else.</li>
+<li><strong>Cowl height and visible front corners.</strong> Seeing where the car is lets you place it precisely. That's the next section.</li>
+</ul>
+
+<h2 id="vision">Forward vision: the easily forgotten measure</h2>
+<p>The Tesla Model 3 is known for an unusually open view forward, thanks to its low dash and bonnet. The new BMW i3 projects its Panoramic Vision display onto a black band printed across the bottom of the windscreen, from pillar to pillar. Does that cost anything?</p>
+<p>The right measures are the <strong>down-vision angle</strong> (how far below horizontal you can see over the dash or bonnet) and the <strong>ground obscuration distance</strong> (how far ahead of the bumper the road first becomes visible). What matters is the highest thing between your eye and the road. In the i3 the band works like a raised dash top: anything below its upper edge is solid black to you. BMW knew this; its engineers told <a href="https://www.aol.com/finance/bmws-panoramic-idrive-whole-kind-171500116.html">Road &amp; Track</a> they had to push the dashboard lower than usual to keep the band low. Reviews are mixed: <a href="https://www.zigwheels.my/car-news/we-tried-bmws-panoramic-idrive-coming-to-malaysia-in-q3-the-windscreen-is-now-the-display">Zigwheels</a> found it doesn't impair vision, while <a href="https://www.carwow.co.uk/bmw/ix3/news/10486/mat-watson-reviews-bmw-ix3">Carwow</a> criticised the A-pillar blind spot in the iX3 and said the display makes it worse at junctions.</p>
+<p>Your body shape matters here. With long legs and a shorter torso, your eyes sit lower than a typical person of the same height. A lower eye point gives a shallower down-angle, so any rise in the obstruction line costs you more road.</p>
+<p>In the drawing above, pick <em>Down-vision</em> or <em>Road hidden ahead</em> to see the sight line and the shaded road you can't see. The estimates:</p>
+</div>
+<div class="wrap"><div class="col" style="padding:0"><div class="scroll"><table class="data" id="t-vis"></table></div></div></div>
+<div class="col">
+<p style="margin-top:14px">The Model 3 has the best forward view of any car here with four or more seats. The i3 hides about 1.3 m more road. Long-bonnet coupés (Supra, Z, M4) are worst. As a rough guide, 1–2 m more hidden road is something you notice and adapt to; 3–4 m or more keeps bugging you in town. These are the least certain numbers in the whole piece, so the shoe test in <a href="#measure">Measure it yourself</a> beats them.</p>
+<h3>How visibility changes the feel</h3>
+<p>It doesn't change what the car does, but it changes how confidently you use it. It's secondary to weight and steering, but it multiplies your confidence:</p>
+<ol>
+<li><strong>Placing the car.</strong> A precise-feeling car is partly one where you know exactly where the nose and front corners are, so you can hold a tight line, clip an apex or pass a cyclist with a known gap. Raised front wings (A110, MX-5, 911) and low cowls give you reference points. The NSX NA1 was designed around a fighter-jet canopy view for this reason. If you can't see the front, you leave margin everywhere and the car feels bigger and less agile than it is.</li>
+<li><strong>Reading the road surface.</strong> On a twisty road you're constantly scanning for bumps, camber and crests. The closer to the bumper you can see, the more you anticipate instead of react.</li>
+<li><strong>Sense of speed.</strong> Your brain judges speed largely from the road flowing through your lower peripheral vision (the science is in <a href="#speed">the next section</a>). Seeing road close in front makes a car feel lively at legal speeds. A high dash feels calm and isolated, so you drive faster to feel the same.</li>
+<li><strong>Turn-in and junctions.</strong> In corners you look through the side of the windscreen toward the apex, so A-pillar thickness and angle matter more than the down-angle.</li>
+</ol>
+<p>Above 30–40 km/h you look 20+ metres ahead, so the hidden zone barely matters. It shows up in town, at junctions, in car parks, over crests and on slow twisty roads, which is where most of the feeling of precision comes from.</p>
+
+
+<h2 id="speed">Why low cars feel faster: the science of speed perception</h2>
+<p class="lead">Sit in a low sports car at 80 km/h and it feels quick. Do the same speed in a tall SUV and it feels like strolling. That isn't imagination: it follows from how the eye measures self-motion.</p>
+<h3>Optic flow, measured in eye heights</h3>
+<p>When you move, the whole visual scene streams outwards from the point you're heading towards. Perception researchers call this optic flow, and the road surface is its most important part. A point on the road a distance <em>d</em> ahead, seen from eye height <em>h</em> at speed <em>v</em>, sweeps down your visual field at an angular speed of</p>
+<p class="eq">ω = v · h / (d² + h²)</p>
+<p>Two things follow. Road close to the car moves across your eye much faster than road far away (ω falls with roughly the square of distance). And the overall rate of flow scales with <em>v / h</em>, the <strong>global optical flow rate</strong>: your speed expressed in eye heights per second. Halve your eye height and the ground flows past twice as fast in those units, so the same speed looks faster.</p>
+<p>Lab studies back this up, with a caveat. In a classic 1990 experiment, <a href="https://corescholar.libraries.wright.edu/psychology/367">Larish and Flach</a> showed that both global optical flow rate and <strong>edge rate</strong> (how many texture edges, such as lane-marking dashes, pass per second) feed speed judgements, adding up, with edge rate explaining more of the variance. Edge rate doesn't depend on eye height: a dashed line passes at the same rate whatever you sit in. So eye height is a real effect, but not the only one.</p>
+<h3>Higher seats make people drive faster</h3>
+<p>Driving-simulator studies show what that means on the road. A <a href="https://journals.sagepub.com/doi/abs/10.3141/1899-11">2004 study</a> found that drivers seated at a high eye height drove faster than at a low one, without being told anything about speed. A <a href="https://informahealthcare.com/doi/abs/10.1080/15389580600851927">follow-up with 43 drivers</a> compared the view from a large SUV with the view from a small sports car: from the high seat, drivers chose higher speeds, varied their speed more, and held their lane position less consistently. The interpretation is that a high seat makes your speed look lower, so you speed up until it "feels right".</p>
+<p>For a driver's car this cuts both ways. A low seat makes ordinary speeds feel lively, which is exactly what you want on a country road at legal speeds. A high, quiet, well-insulated car tends to make you faster without noticing.</p>
+<h3>Why the road just ahead matters most</h3>
+<p>Because ω falls with distance squared, the fastest-moving part of the road in your view is the bit closest to the car that you can still see. That's where forward visibility comes in. A low cowl and short, low bonnet let you see the road a few metres ahead of the bumper, where the flow is fast. A high dash, long bonnet or display band hides that strip, and with it the strongest speed signal you have.</p>
+<p>Research on field of view points the same way. <a href="https://perso.unifr.ch/jean-pierre.bresciani/publications/Pretto09.pdf">Pretto and colleagues (2009)</a> showed that a smaller field of view changes how motion is perceived, and in a <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC6812648">2019 treadmill study</a>, runners underestimated visual speed significantly only when their peripheral view was masked. That study also cites earlier work in which walking speed was judged accurately once people looked down or sideways, where the flow is strongest. In simulators, <a href="https://core.ac.uk/download/43610637.pdf">wider rendered fields of view led drivers to choose lower speeds</a>, because they had more flow to go on.</p>
+<p>The table below puts numbers on it for each car at 100 km/h: the global flow rate (v/h) and the angular speed of the nearest visible road over the bonnet, using the eye points and sight lines from the forward-vision model.</p>
+</div>
+<div class="wrap"><div class="col" style="padding:0"><div class="scroll"><table class="data" id="t-speed"></table></div></div></div>
+<div class="col">
+<p style="margin-top:14px">The mid-engine cars get both effects at once: low eyes and a view of the road close to the nose. The long-bonnet cars (Supra, Z, M4, and even the MX-5 and GR86) lose a lot of near-road flow despite low seats, which is part of why a Supra or Z can feel calmer at speed than its seat height suggests. The Model 3 is the surprise: its eyes sit high, but its low dash and short bonnet give it as much near-road flow as a Cayman in this model. Between a Model 3 and the new i3, eye height is almost the same, so the global flow rate is nearly identical, but the i3 hides more of the near road, cutting the peak visible flow by roughly a quarter in this model.</p>
+<h3>Not everything that hides the view works the same way</h3>
+<p>It's tempting to conclude that any loss of visibility makes you underestimate speed. Fog is the famous test case. An influential <a href="https://elifesciences.org/articles/00281">1998 Nature paper by Snowden and colleagues</a> suggested drivers underestimate speed in fog and speed up to compensate. Later simulator work by <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC3482687">Pretto et al. (2012)</a> found the opposite in realistic fog: drivers slowed down, though other kinds of reduced visibility could make them speed up. The lesson is that <em>which</em> part of the view you lose matters. Fog mostly removes the distance; a high cowl removes the near field, which carries the fastest flow.</p>
+<h3>Your ears and seat count too</h3>
+<ul>
+<li><strong>Sound.</strong> <a href="https://pubs.lib.uiowa.edu/driving/article/28646/galley/136938/view">Simulator research on vehicle acoustics</a> found that reducing engine and road noise can lead drivers to drive faster to make up for the missing auditory speed cues. Quiet EVs and well-insulated saloons lose this cue; a sports car's noise adds to it.</li>
+<li><strong>Vibration and seat feedback.</strong> A firmer car with less isolation passes more road texture through the seat, another speed cue.</li>
+<li><strong>Speed itself.</strong> A <a href="https://repository.arizona.edu/handle/10150/626067">2017 study of drivers' perceived speed</a> found estimates were most accurate around 25–35 mph (40–55 km/h); slower speeds tended to be overestimated and faster ones underestimated.</li>
+</ul>
+<p class="callout">So a car feels fast when your eyes are low, you can see the road just ahead of the nose, you can see out to the sides, and you can hear and feel the road. A driver's car tends to tick all four, which is why it entertains at speeds where a big, quiet saloon feels like it's barely moving.</p>
+
+<h2 id="case">Case study: Tesla Model 3 vs BMW i3</h2>
+<p>A choice many EV drivers face right now: stay with a Model 3 RWD or move to the new BMW i3 50 xDrive. On dynamics it's not a big compromise. Both sit in the "big, stable EV saloon" group.</p>
+<h3>What you give up</h3>
+<ul>
+<li>About 365 kg (roughly 1765 vs 2130 kg). That's the real difference, felt mostly in quick direction changes and over bumps.</li>
+<li>About 25% more yaw inertia, from the weight and slightly longer wheelbase, so turn-in is a bit more deliberate.</li>
+<li>Probably 20 mm more seat height (estimated, not measured).</li>
+<li>About 1.3 m more road hidden ahead, plus the display band at the base of the screen.</li>
+</ul>
+<p>The driver-score gap looks bigger than it is because the score is scaled across all sixteen cars and the i3's weight puts it at the bottom. In absolute terms they're neighbours.</p>
+<h3>What you might gain</h3>
+<ul>
+<li>A seat that fits long legs. The Model 3's cushion is short; BMW seats usually have an extendable thigh support. Over a lot of kilometres a year, that may matter more than anything in the tables.</li>
+<li>A towbar for a bike carrier or trailer, which the Model 3 Highland doesn't offer.</li>
+<li>AWD traction in wet winters.</li>
+<li>Steering feel, damping and body control: the things this method can't measure, and where BMW usually beats Tesla. A heavier car with better damping can feel more composed and more enjoyable than a lighter one that crashes over bumps.</li>
+</ul>
+<h3>Test-drive checklist</h3>
+<ul>
+<li>Extend the seat cushion fully, drop the seat to its lowest setting, check your knees clear the wheel.</li>
+<li>Do a roundabout and a twisty stretch at a brisk pace: does the weight show up as push at the front?</li>
+<li>Find a rough road. That's where the Model 3 is weakest.</li>
+<li>Do the shoe test for forward vision, and check how much you move your head to see around the A-pillar at junctions.</li>
+</ul>
+<p>If the seat fits and it rides better, you're trading a bit of agility you rarely use for comfort you feel every day.</p>
+
+<h2 id="tall">Notes for tall drivers</h2>
+<p>If you're tall, especially with long legs, the textbook numbers need a filter:</p>
+<ul>
+<li>Seat height measured <em>relative to the roof and windscreen header</em> can matter more than height above the road. In many cars you can't actually use the lowest setting without your knees hitting the wheel or dash, or you end up too far back to hold the wheel properly. Then the low-seat advantage is gone.</li>
+<li>Hip-to-heel is probably the single most important number for long legs. Low H30 lets you stretch out; high H30 bends your knees up.</li>
+<li>Seat cushion length matters as much as any geometry. A short cushion leaves your thighs unsupported over long drives.</li>
+<li>Reputations worth checking in person: MX-5, Alpine A110 (fixed-back Sabelt seats), Toyota Supra and NSX NA1 are often tight for drivers over about 190 cm. The McLaren F1's central seat is famously roomy. The Cayman, Golf, 3 Series and up! are usually fine.</li>
+<li>A short torso lowers your eye point, which costs forward vision in cars with high dashes or long bonnets.</li>
+</ul>
+
+<h2 id="measure">Measure it yourself</h2>
+<p>For cars you're actually choosing between, measuring beats any estimate, and it takes ten minutes with a tape measure and a plumb line (a string with a weight).</p>
+<ol>
+<li>Set the seat to its lowest position and your normal driving distance.</li>
+<li>Find your hip joint: the bony bump on the side of your hip. Measure from there straight down to the ground: <strong>hip height</strong>.</li>
+<li>Measure vertically from the hip joint down to where your right heel rests on the floor: <strong>hip-to-heel</strong>.</li>
+<li>Hang the plumb line from the hip joint and measure along the ground to the centre of each wheel hub: <strong>hip to front and rear axle</strong>.</li>
+<li>For CG position, get the axle weights. In the Netherlands the RDW registration data lists them, or use a public weighbridge one axle at a time. Front fraction = front axle load ÷ total.</li>
+<li>For forward vision, the <strong>shoe test</strong>: sit normally and have someone slide a shoe along the ground away from the front bumper. The distance where you first see it is your ground obscuration distance. Do the same in your current car for a fair comparison. You can type the result into the drawing tool; it overrides the estimate and redraws the sight line.</li>
+</ol>
+
+<h2 id="method">Method and formulas</h2>
+<p>All lengths in mm, weights in kg. <em>a</em> and <em>b</em> are the distances from the CG to the front and rear axle.</p>
+<ul>
+<li><strong>CG position</strong>: a = wheelbase × rear weight fraction; b = wheelbase × front weight fraction.</li>
+<li><strong>Yaw inertia</strong>: I<sub>z</sub> ≈ DI × m × a × b, with DI the mass-centralisation (dynamic) index, estimated from layout: about 0.85 for the F1 and T.50, 0.88–0.90 for other mid-engine cars, 0.90–0.95 for front-mid-engine cars and EVs, 1.0 for front-engine FWD.</li>
+<li><strong>Radius of gyration</strong>: k = √(I<sub>z</sub>/m). It's the red circle in the top view; the dashed circle is √(a·b), what k would be with DI = 1.</li>
+<li><strong>Hip vs CG</strong>: (hip ahead of rear axle) − b. Positive means you sit ahead of the CG.</li>
+<li><strong>Track vs CG</strong>: T/2h, half the average track over CG height. Its arctangent is the rigid-body tipping angle shown in the front view.</li>
+<li><strong>Body roll at 1 g</strong>: the roll gradient estimate (°/g), shown by tilting the front view.</li>
+<li><strong>Forward vision</strong>: eye point 660 mm (2-seaters, more reclined) or 680 mm (4+ seats) above the H-point and 150 mm behind it. The down-vision angle is the smaller of atan(eye-to-dash gap ÷ dash distance) and the angle over the visible bonnet edge. Road hidden ahead = eye height ÷ tan(angle) − (eye to front bumper).</li>
+<li><strong>Speed perception</strong>: global optical flow rate = v / h, in eye heights per second, with h the eye height. Angular speed of a road point at distance d ahead: ω = v·h / (d² + h²) rad/s. "Nearest visible road flow" uses d = the distance from the eye to where the sight line over the dash or bonnet meets the road. All at v = 100 km/h (27.8 m/s). These are purely geometric; real perception also depends on edge rate, field of view, sound and vibration.</li>
+<li><strong>Driver score</strong>: each measure is scaled 0–1 across all sixteen cars (best = 1), multiplied by its weight and summed to 100. Default weights: weight 25, hip-to-heel 15, yaw inertia 15, hip height 10, roll 10, steering 8, track vs CG 7, centralisation 5, visibility 5, forward vision 0. Change them with the sliders.</li>
+<li><strong>Drawings</strong>: overhangs are split by layout (except the M4, which uses its published front overhang). Roof, cowl and glass are a schematic built around the hip point and published length and height. The bonnet passes through the estimated visible bonnet edge, so sight lines match the drawing.</li>
+<li><strong>Weights</strong> are without driver where possible. EU figures that include a 75 kg driver were reduced (BMW i3: 2205 → ~2130 kg; M4: 1800 → ~1725 kg).</li>
+</ul>
+</div>
+
+<section class="wrap" id="appendix">
+<div class="col" style="padding:0"><h2>Appendix: the data</h2>
+<p>Click a column heading to sort. Columns marked <span class="est">≈</span> are estimates. Prices are rough Dutch market figures as of late 2026.</p></div>
+<h3 class="th3">Published specs</h3>
+<div class="scroll"><table class="data" id="t-spec"></table></div>
+<h3 class="th3">Geometry and dynamics</h3>
+<div class="scroll"><table class="data" id="t-geo"></table></div>
+<h3 class="th3">Forward-vision inputs</h3>
+<div class="scroll"><table class="data" id="t-sight"></table></div>
+<details class="raw"><summary>Raw data as JSON</summary><button type="button" id="copyJson">Copy JSON</button><pre id="json"></pre></details>
+</section>
+
+<div class="col">
+<h3>Sources</h3>
+<ul class="src">
+<li>H-point definitions: <a href="https://en.wikipedia.org/wiki/H-point">H-point (Wikipedia)</a>, SAE J1100 and J826.</li>
+<li>CG heights: <a href="https://downloads.regulations.gov/NHTSA-2001-9663-0550/attachment_1.pdf">NHTSA NCAP static stability report, MY 2023</a>.</li>
+<li>Yaw inertia: <a href="https://saemobilus.sae.org/content/1999-01-1336">Measured Vehicle Inertial Parameters, NHTSA's data through November 1998 (SAE 1999-01-1336)</a>.</li>
+<li>GMA T.50: <a href="https://gordonmurray-production.s3-eu-west-2.amazonaws.com/media/documents/GMA_T.50_Technical_Specification.pdf">GMA technical specification</a>.</li>
+<li>BMW i3 (Neue Klasse): <a href="https://www.bmwblog.com/2026/06/22/bmw-i3-longer-wider-outgoing-3-series/">BMWBlog dimensions and weight</a>, <a href="https://www.autocar.co.uk/node/359974">Autocar on 50:50 weight distribution</a>.</li>
+<li>BMW M4 (G82 LCI): <a href="https://press.bmwgroup.com/italy/article/attachment/T0439413IT/611204">BMW press data 01/2024</a>, <a href="https://www.auto-data.net/en/compare&amp;carId1=51082&amp;carId2=&amp;carId3=">Auto-Data overhangs</a>, <a href="https://www.ultimatespecs.com/car-specs/BMW/138110/BMW-G82-M4-Coupe-LCI-Competition.html">Ultimate Specs weight</a>.</li>
+<li>McLaren F1 dry weight (1018 kg, 1992 press kit), via <a href="https://www.germancarforum.com/threads/gma-t-50.60787/latest">German Car Forum</a>.</li>
+<li>Panoramic Vision: <a href="https://www.press.bmwgroup.com/usa/article/detail/T0447356EN_US/new-bmw-panoramic-idrive-revolutionizes-vehicle-operation">BMW press release</a>, <a href="https://www.aol.com/finance/bmws-panoramic-idrive-whole-kind-171500116.html">Road &amp; Track</a>, <a href="https://www.carwow.co.uk/bmw/ix3/news/10486/mat-watson-reviews-bmw-ix3">Carwow iX3 review</a>, <a href="https://www.zigwheels.my/car-news/we-tried-bmws-panoramic-idrive-coming-to-malaysia-in-q3-the-windscreen-is-now-the-display">Zigwheels</a>.</li>
+<li>Speed perception: <a href="https://corescholar.libraries.wright.edu/psychology/367">Larish &amp; Flach 1990</a>; <a href="https://journals.sagepub.com/doi/abs/10.3141/1899-11">Vehicle height affects drivers' speed perception (TRR, 2004)</a>; <a href="https://informahealthcare.com/doi/abs/10.1080/15389580600851927">The effect of driver eye height on speed choice (Traffic Injury Prevention, 2006)</a>; <a href="https://perso.unifr.ch/jean-pierre.bresciani/publications/Pretto09.pdf">Pretto et al. 2009</a>; <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC6812648">Caramenti et al. 2019</a>; <a href="https://core.ac.uk/download/43610637.pdf">Colombet et al. 2010 on field of view</a>; <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC3482687">Pretto et al. 2012 fog study (eLife insight)</a>; <a href="https://pubs.lib.uiowa.edu/driving/article/28646/galley/136938/view">vehicle acoustics and speed perception</a>; <a href="https://repository.arizona.edu/handle/10150/626067">perceived vehicle speed, PLOS ONE 2017</a>.</li>
+<li>Other cars' specs are manufacturer figures from memory and common spec databases; estimates are from layout and road-test reputation.</li>
+</ul>
+<p class="foot">Corrections welcome, especially measured hip points.</p>
+</div>
+</article>
+
+<style>
+
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}
+.chips button{font:600 15px "Barlow Condensed",sans-serif;min-height:40px;padding:0 12px;border-radius:20px;border:1px solid var(--faint);background:var(--paper);color:var(--ink);cursor:pointer}
+.chips button:hover{border-color:var(--ink)}
+.chips button[aria-pressed=true]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.chips button.isb{border-color:var(--cmp);color:var(--cmp)}
+.cmp{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:10px;font-size:15px;color:var(--mute)}
+select{font:16px Barlow,sans-serif;min-height:44px;padding:0 10px;border:1px solid var(--faint);border-radius:8px;background:var(--paper);color:var(--ink)}
+.key{display:inline-flex;gap:14px;flex-wrap:wrap}
+.key i{display:inline-block;width:18px;height:0;border-top:2px solid;margin-right:6px;vertical-align:middle}
+
+
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:20px;padding-top:18px;padding-bottom:40px}
+.sheet{border:1px solid var(--ink);position:relative;align-self:start}
+.fig{position:relative}
+.fig svg{display:block;width:100%;height:auto}
+.fig text{font-family:"Barlow Condensed",sans-serif;fill:var(--ink)}
+.fig .dt{fill:var(--hi);font-weight:700;paint-order:stroke;stroke:var(--paper);stroke-linejoin:round}
+.fig .ct{fill:var(--cmp);font-weight:600;paint-order:stroke;stroke:var(--paper);stroke-linejoin:round}
+.fig .vl{fill:var(--mute);font-weight:600}
+.side{display:grid;gap:14px;align-content:start}
+.fv{border:1px solid var(--ink)}
+@media(max-width:960px){.grid{grid-template-columns:minmax(0,1fr)}.side{grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}}
+
+
+.params{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.params button{display:grid;text-align:left;gap:0;padding:7px 10px;min-height:52px;border:1px solid var(--faint);border-radius:6px;background:var(--paper);color:var(--ink);cursor:pointer;font:500 14px Barlow,sans-serif}
+.params button b{font:700 17px "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
+.params button b small{color:var(--cmp);font-weight:600;font-size:15px;margin-left:6px}
+.params button:hover{border-color:var(--ink)}
+.params button[aria-pressed=true]{border-color:var(--hi);box-shadow:inset 3px 0 0 var(--hi)}
+.params button .e{color:var(--hi);font-size:12px}
+.exp{background:var(--panel);border-radius:6px;padding:12px 14px;font-size:15px}
+.exp h3{font-size:20px;margin-bottom:4px}
+.exp p{margin:0 0 6px}
+.exp .rk{color:var(--mute);font-size:14px;margin:0}
+.mf{margin-top:10px;display:grid;gap:4px;font-size:14px}
+.mf div{display:flex;gap:6px}
+.mf input{font:16px Barlow,sans-serif;min-height:44px;width:7em;padding:0 8px;border:1px solid var(--faint);border-radius:6px;background:var(--paper);color:var(--ink)}
+.mf button{font:600 15px Barlow,sans-serif;min-height:44px;padding:0 14px;border-radius:22px;border:1px solid var(--ink);background:var(--ink);color:var(--paper);cursor:pointer}
+.mf button[type=button]{background:var(--paper);color:var(--ink)}
+
+
+.tb{border:1px solid var(--ink);font-size:14px}
+.tb h2{font-size:22px;padding:8px 10px;border-bottom:1px solid var(--ink)}
+.tb table{width:100%;border-collapse:collapse}
+.tb td{padding:5px 10px;border-bottom:1px solid var(--faint);vertical-align:top}
+.tb td:first-child{color:var(--mute);width:42%}
+.tb td:last-child{font-variant-numeric:tabular-nums}
+.tb .bad{color:var(--hi)}
+.tb .note{padding:6px 10px;color:var(--mute);font-size:13px;margin:0}
+
+
+.notes{border-top:1px solid var(--faint);padding:24px 0 40px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:12px 40px;font-size:14px;color:var(--mute)}
+.notes h3{font-size:18px;color:var(--ink);margin-bottom:4px}
+.notes p{margin:0}
+.notes a{color:var(--ink)}
+
+.tool .grid{padding-bottom:12px}
+.chips{margin-top:4px}
+.rank{margin-top:10px}
+.presets{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 10px}
+.presets button{font:600 15px "Barlow Condensed",sans-serif;min-height:40px;padding:0 14px;border-radius:20px;border:1px solid var(--faint);background:var(--paper);color:var(--ink);cursor:pointer}
+.presets button[aria-pressed=true]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.filters{display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center;margin-bottom:12px;font-size:15px;color:var(--mute)}
+.filters label{display:flex;gap:8px;align-items:center}
+input[type=checkbox]{width:20px;height:20px;accent-color:var(--ink)}
+.find{font-size:18px;margin:4px 0 12px;font-weight:500}.find b{color:var(--mass)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;color:var(--mute);margin:0 0 10px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+.bars{display:grid;gap:5px}
+.row{display:grid;grid-template-columns:minmax(7.5em,14em) minmax(0,1fr) 3em;gap:12px;align-items:center;min-height:32px}
+.row .nm{font-weight:600;line-height:1.2}.row .nm small{display:block;font-weight:400;color:var(--mute);font-size:13px}
+.track{height:20px;background:var(--panel);border-radius:3px;overflow:hidden;display:flex}
+.track span{height:100%;transition:width .35s ease}
+.row .v{font:700 21px "Barlow Condensed",sans-serif;text-align:right;font-variant-numeric:tabular-nums}
+.tune{margin-top:16px;background:var(--panel);border-radius:8px;padding:12px 16px}
+.tune summary{cursor:pointer;font:600 18px "Barlow Condensed",sans-serif;min-height:32px}
+.sliders{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:8px 26px;margin-top:10px}
+.sl{display:grid;grid-template-columns:minmax(0,1fr) 2.5em;gap:2px 10px;align-items:center;font-size:15px}
+.sl input{grid-column:1/-1;width:100%;height:28px;accent-color:var(--ink)}
+.sl output{text-align:right;font-weight:600;font-variant-numeric:tabular-nums}
+.sl i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px}
+.resetW{margin-top:10px;font:600 15px Barlow,sans-serif;min-height:44px;padding:0 16px;border-radius:22px;border:1px solid var(--ink);background:var(--paper);color:var(--ink);cursor:pointer}
+table.data{border-collapse:collapse;width:100%;font-size:14px;margin:6px 0 10px}
+table.data th,table.data td{padding:7px 9px;border-bottom:1px solid var(--faint);text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+table.data th{color:var(--mute);font-weight:600;white-space:normal;vertical-align:bottom;cursor:pointer;min-width:4.5em;line-height:1.25}
+table.data th[aria-sort]{color:var(--ink)}
+table.data th:first-child,table.data td:first-child{text-align:left;font-weight:600}
+table.data th.e::after{content:" ≈";color:var(--hi)}
+table.data td.bad{color:var(--hi)}
+.th3{font-size:22px;margin:22px 0 4px}
+.raw{margin:18px 0 0}.raw summary{cursor:pointer;font:600 18px "Barlow Condensed",sans-serif;min-height:36px}
+.raw pre{max-height:360px;overflow:auto;background:var(--panel);padding:12px;font-size:12px;border-radius:6px}
+#copyJson{font:600 15px Barlow,sans-serif;min-height:44px;padding:0 16px;border-radius:22px;border:1px solid var(--ink);background:var(--paper);color:var(--ink);cursor:pointer;margin:8px 0}
+.src li{font-size:15px}.foot{color:var(--mute);font-size:14px;margin:30px 0 60px}
+@media(max-width:600px){.row{grid-template-columns:minmax(0,6.5em) minmax(0,1fr) 2.4em;gap:8px}.row .nm small{display:none}table.data{font-size:13px}table.data th,table.data td{padding:6px 5px}}
+</style>
+
+<script>
+
+{
+const CARS=[
+{n:"GMA T.50",s:"T.50",pk:3000,nw:false,gd:170,dd:900,bh:600,bd:300,lay:"mid",seats:3,sl:"1+2 (central driver)",pr:"~€3M+ (sold out)",wb:2700,m:990,fr:.42,tf:1586,tr:1525,L:4352,H:1164,Wd:1850,hip:320,rh:1500,cgh:400,di:.85,h30:190,roll:1.0,ltl:2.5,wh:"19/20",tw:235,off:0,vis:4,tall:"good"},
+{n:"McLaren F1",s:"F1",pk:20000,nw:false,gd:170,dd:900,bh:620,bd:300,lay:"mid",seats:3,sl:"1+2 (central driver)",pr:"~€20M+",wb:2718,m:1140,fr:.42,tf:1568,tr:1472,L:4288,H:1140,Wd:1820,hip:310,rh:1550,cgh:410,di:.85,h30:200,roll:1.2,ltl:2.8,wh:"17",tw:235,off:0,vis:4,tall:"good"},
+{n:"Alpine A110",s:"A110",pk:72,nw:true,gd:160,dd:950,bh:690,bd:400,lay:"mid",seats:2,sl:"2",pr:"~€65–80k",wb:2419,m:1100,fr:.44,tf:1555,tr:1553,L:4180,H:1252,Wd:1798,hip:360,rh:1300,cgh:440,di:.88,h30:230,roll:2.6,ltl:2.6,wh:"17/18",tw:205,off:370,vis:4,tall:"tight"},
+{n:"Mazda MX-5 ND",s:"MX-5",pk:38,nw:true,gd:180,dd:900,bh:720,bd:450,lay:"frontmid",seats:2,sl:"2",pr:"~€38k",wb:2310,m:1050,fr:.50,tf:1495,tr:1505,L:3915,H:1235,Wd:1735,hip:330,rh:700,cgh:450,di:.90,h30:210,roll:3.5,ltl:2.6,wh:"16/17",tw:195,off:330,vis:5,tall:"tight"},
+{n:"Toyota GR86",s:"GR86",pk:40,nw:false,gd:170,dd:950,bh:760,bd:400,lay:"frontmid",seats:4,sl:"2+2",pr:"~€35–45k used",wb:2575,m:1275,fr:.53,tf:1520,tr:1550,L:4265,H:1310,Wd:1775,hip:370,rh:1050,cgh:460,di:.92,h30:230,roll:2.4,ltl:2.5,wh:"17/18",tw:215,off:360,vis:4,tall:"ok"},
+{n:"Porsche 718 Cayman",s:"Cayman",pk:72,nw:false,gd:160,dd:950,bh:700,bd:350,lay:"mid",seats:2,sl:"2",pr:"~€55–90k used",wb:2475,m:1410,fr:.45,tf:1515,tr:1530,L:4379,H:1295,Wd:1801,hip:380,rh:1350,cgh:450,di:.88,h30:230,roll:1.6,ltl:2.5,wh:"19",tw:235,off:370,vis:3,tall:"good"},
+{n:"Honda NSX (NA1)",s:"NSX NA1",pk:120,nw:false,gd:200,dd:900,bh:640,bd:300,lay:"mid",seats:2,sl:"2",pr:"~€90–150k used",wb:2530,m:1370,fr:.42,tf:1510,tr:1530,L:4405,H:1170,Wd:1810,hip:350,rh:1400,cgh:440,di:.88,h30:210,roll:2.2,ltl:2.9,wh:"15/16",tw:205,off:360,vis:5,tall:"tight"},
+{n:"Honda NSX (NC1)",s:"NSX NC1",pk:150,nw:false,gd:170,dd:950,bh:700,bd:350,lay:"mid",seats:2,sl:"2",pr:"~€130–170k used",wb:2630,m:1750,fr:.42,tf:1665,tr:1630,L:4487,H:1215,Wd:1940,hip:360,rh:1450,cgh:430,di:.90,h30:220,roll:1.4,ltl:2.1,wh:"19/20",tw:245,off:380,vis:3,tall:"ok"},
+{n:"Toyota GR Supra 3.0",s:"Supra",pk:60,nw:false,gd:140,dd:950,bh:790,bd:500,lay:"frontmid",seats:2,sl:"2",pr:"~€50–70k",wb:2470,m:1520,fr:.50,tf:1594,tr:1589,L:4379,H:1292,Wd:1854,hip:390,rh:900,cgh:460,di:.92,h30:230,roll:1.8,ltl:2.2,wh:"19",tw:255,off:380,vis:2,tall:"tight"},
+{n:"Nissan Z (RZ34)",s:"Z",pk:60,nw:false,gd:150,dd:950,bh:800,bd:500,lay:"frontmid",seats:2,sl:"2",pr:"~€55–65k import",wb:2550,m:1590,fr:.55,tf:1555,tr:1595,L:4380,H:1315,Wd:1850,hip:400,rh:950,cgh:480,di:.95,h30:240,roll:2.4,ltl:2.6,wh:"18/19",tw:255,off:380,vis:3,tall:"ok"},
+{n:"VW Golf GTI Mk8",s:"Golf GTI",pk:50,nw:true,gd:190,dd:900,bh:870,bd:300,lay:"fwd",seats:5,sl:"5",pr:"~€50k",wb:2631,m:1430,fr:.62,tf:1540,tr:1515,L:4287,H:1457,Wd:1789,hip:520,rh:1300,cgh:540,di:1.0,h30:290,roll:2.4,ltl:2.1,wh:"18/19",tw:225,off:370,vis:4,tall:"good"},
+{n:"BMW 330i (G20)",s:"330i",pk:60,nw:true,gd:170,dd:950,bh:860,bd:450,lay:"frontmid",seats:5,sl:"5",pr:"~€60k",wb:2851,m:1550,fr:.50,tf:1589,tr:1604,L:4709,H:1435,Wd:1827,hip:480,rh:1300,cgh:510,di:.95,h30:280,roll:2.2,ltl:2.4,wh:"18/19",tw:225,off:380,vis:3,tall:"good"},
+{n:"BMW M4 Competition (G82 LCI)",s:"M4",pk:150,nw:true,gd:150,dd:950,bh:820,bd:450,lay:"frontmid",seats:4,sl:"4 (coupé)",pr:"~€140–160k",wb:2857,m:1725,fr:.52,tf:1617,tr:1605,L:4801,H:1397,Wd:1887,fo:867,hip:430,rh:1300,cgh:490,di:.94,h30:250,roll:1.5,ltl:2.3,wh:"19/20",tw:275,off:390,vis:3,tall:"good"},
+{n:"Tesla Model 3 RWD (Highland)",s:"Model 3",pk:40,nw:true,gd:230,dd:850,bh:770,bd:250,lay:"ev",seats:5,sl:"5",pr:"~€40k",wb:2875,m:1765,fr:.47,tf:1584,tr:1584,L:4720,H:1441,Wd:1850,hip:500,rh:1450,cgh:470,di:.95,h30:300,roll:2.0,ltl:2.0,wh:"18",tw:235,off:380,vis:5,tall:"ok"},
+{n:"BMW i3 50 xDrive (Neue Klasse)",s:"i3 NK",pk:70,nw:true,gd:150,dd:900,bh:860,bd:350,band:true,lay:"ev",seats:5,sl:"5",pr:"~€65–75k",wb:2897,m:2130,fr:.50,tf:1600,tr:1610,L:4760,H:1480,Wd:1865,hip:520,rh:1450,cgh:490,di:.95,h30:310,roll:2.0,ltl:2.4,wh:"19/20",tw:245,off:380,vis:3,tall:"ok"},
+{n:"VW up!",s:"up!",pk:12,nw:false,gd:220,dd:850,bh:900,bd:250,lay:"fwd",seats:4,sl:"4",pr:"~€8–15k used",wb:2420,m:935,fr:.61,tf:1428,tr:1424,L:3600,H:1504,Wd:1641,hip:540,rh:1000,cgh:560,di:1.0,h30:330,roll:3.5,ltl:3.0,wh:"14/15",tw:175,off:330,vis:5,tall:"good"}
+];
+const LAY={mid:"Mid-engine RWD",frontmid:"Front-engine RWD",fwd:"Front-wheel drive",ev:"Electric"};
+const R0=v=>Math.round(v), f0=v=>R0(v).toLocaleString("en-GB");
+for(const c of CARS){
+  const a=c.wb*(1-c.fr)/1000,b=c.wb*c.fr/1000;
+  c.a=c.wb*(1-c.fr);c.b=c.wb*c.fr;
+  c.iz=R0(c.di*c.m*a*b);c.k=Math.sqrt(c.iz/c.m)*1000;c.k1=Math.sqrt(a*b)*1000;
+  c.hcg=R0(c.rh-c.b);c.ssf=((c.tf+c.tr)/4)/c.cgh;
+}
+/* driver score, default weights from the earlier version */
+{
+  const M=[["m",-1,25],["iz",-1,15],["di",-1,5],["hip",-1,10],["h30",-1,15],["roll",-1,10],["ltl",-1,8],["ssf",1,7],["vis",1,5]];
+  for(const c of CARS)c.score=0;
+  for(const [k,d,w] of M){const v=CARS.map(c=>c[k]),lo=Math.min(...v),hi=Math.max(...v);for(const c of CARS){let t=(c[k]-lo)/(hi-lo);if(d<0)t=1-t;c.score+=t*w}}
+  [...CARS].sort((x,y)=>y.score-x.score).forEach((c,i)=>c.srank=i+1);
+}
+const ord=n=>n+(["th","st","nd","rd"][(n%100-20)%10]||["th","st","nd","rd"][n%100]||"th");
+
+const P=[
+{k:"wb",l:"Wheelbase",v:c=>c.wb,u:"mm",lb:null,e:0,x:"Distance between axle centres. Longer means more yaw inertia, slower and calmer rotation, more stability at speed."},
+{k:"cg",l:"CG position",v:c=>c.fr*100,show:c=>`${R0(c.fr*100)}:${R0(100-c.fr*100)}`,u:"",lb:null,e:0,x:"Static weight split front:rear sets where the CG sits along the wheelbase (a = CG to front axle, b = CG to rear axle). Rear bias helps traction and turn-in on a light front end."},
+{k:"m",l:"Weight",v:c=>c.m,u:"kg",lb:true,e:0,x:"The single biggest factor. Arrows show static axle loads. Less mass means softer springs, smaller tyres and lighter steering, so nearly everything else gets better too."},
+{k:"cgh",l:"CG height",v:c=>c.cgh,u:"mm",lb:true,e:1,x:"Height of the centre of gravity. Together with track it sets lateral load transfer in corners."},
+{k:"hip",l:"Hip height",v:c=>c.hip,u:"mm",lb:true,e:1,x:"H-point above the road with the seat at its lowest setting. The lower you sit relative to the CG and roll axis, the less body motion reaches you."},
+{k:"h30",l:"Hip-to-heel",v:c=>c.h30,u:"mm",lb:true,e:1,x:"SAE H30: H-point above the heel point. Around 200 mm is legs-out sports posture; 300+ is a chair. For long legs this decides whether you sit in the car or on it."},
+{k:"rh",l:"Hip to rear axle",v:c=>c.rh,u:"mm",lb:null,e:1,x:"How far ahead of the rear axle your hips sit. Small values (MX-5) put your backside close to the rear contact patches, so you feel rear slip early."},
+{k:"hcg",l:"Hip vs CG",v:c=>c.hcg,show:c=>c.hcg>=0?`${c.hcg} ahead`:`${-c.hcg} behind`,u:"mm",lb:null,e:1,x:"Behind the CG you feel the rear rotate through the seat. Just ahead of it (mid-engine) the car rotates around you. Neither is better, just a different conversation."},
+{k:"tr",l:"Track",v:c=>(c.tf+c.tr)/2,show:c=>`${c.tf}/${c.tr}`,u:"mm",lb:false,e:0,x:"Front/rear track. Wider track for the same CG height means less load transfer and more grip from the tyre pair."},
+{k:"ssf",l:"Track vs CG",v:c=>c.ssf,show:c=>c.ssf.toFixed(2),u:"",lb:false,e:1,x:"Half track divided by CG height (T/2h). The angle from the CG to the tyre contact patch is the rigid-body tipping limit. Higher means flatter, more planted cornering."},
+{k:"off",l:"Seat offset",v:c=>c.off,u:"mm",lb:true,e:1,x:"Lateral distance of the H-point from the centreline. At 0 (F1, T.50) the car feels the same in left and right corners, and you sit on the roll axis."},
+{k:"iz",l:"Yaw inertia",v:c=>c.iz,u:"kg·m²",lb:true,e:1,x:"Resistance to rotation. The red circle is the radius of gyration k = √(Iz/m); a smaller circle means quicker yaw response for the same tyre force."},
+{k:"di",l:"Centralisation",v:c=>c.di,show:c=>c.di.toFixed(2),u:"",lb:true,e:1,x:"Dynamic index Iz/(m·a·b). Below 1 the heavy parts sit inside the wheelbase. Dashed circle: k if the mass were concentrated at the axles (index 1)."},
+{k:"dva",l:"Down-vision",v:c=>vis(c).ang,show:c=>vis(c).ang.toFixed(1)+"°",u:"",lb:false,e:1,x:"Angle below horizontal from your eye to the first obstruction: the dash top (or the Panoramic Vision band on the i3) or the visible bonnet edge, whichever cuts the view first. Eye point assumed 660–680 mm above the H-point for a 193 cm driver with a short torso."},
+{k:"gob",l:"Road hidden ahead",v:c=>vis(c).gob,show:c=>vis(c).gob.toFixed(1)+" m",u:"",lb:true,e:1,x:"Distance ahead of the front bumper where the road surface first becomes visible (ground obscuration). The shaded wedge is road you can't see. Measure it yourself: have someone move a shoe away from the bumper until you see it."},
+{k:"roll",l:"Roll gradient",v:c=>c.roll,show:c=>c.roll.toFixed(1),u:"°/g",lb:true,e:1,x:"Body roll per g of lateral acceleration. The front view tilts the body to the angle it would reach at 1 g. Less roll means a tighter, more immediate car."}
+];
+
+let A="A110",B="Model 3",K="hip";
+const car=s=>CARS.find(c=>c.s===s);
+
+/* geometry, mm. x along car from fixed front axle X0, h up from ground */
+const X0=1100,VBX=-250,VBW=5500,GY=1720,TY=3330,VBH=5000;
+function geo(c){
+  const ff={mid:.52,frontmid:.48,fwd:.56,ev:.52}[c.lay],oh=c.L-c.wb,fo=c.fo??oh*ff;
+  const g={fx:X0-fo,rx:X0+c.wb+oh-fo,ax1:X0,ax2:X0+c.wb,hipX:X0+c.wb-c.rh,cgX:X0+c.a};
+  const rim=parseFloat(c.wh);g.rim=rim*12.7;g.R=g.rim+(rim>=19?90:rim<=15?110:100);
+  g.belt=Math.min(c.hip+450,c.H-300);g.nose=c.H*(c.lay==="mid"?.42:c.lay==="frontmid"?.46:.52);
+  g.gc=c.hip<400?110:150;g.cowl=g.hipX-(c.lay==="mid"?650:850);g.rf=g.hipX-250;g.rr=g.hipX+(c.seats>=4?1150:450);
+  g.tailH=g.belt+(c.seats>=4?120:40);g.tailX=g.rx-150;g.glassR=Math.min(g.rr+260,g.tailX-60);
+  return g;
+}
+const Y=h=>GY-h;
+function sidePath(c,g){return `M${g.fx},${Y(g.gc+120)}L${g.fx},${Y(g.nose-80)}Q${g.fx},${Y(g.nose)} ${g.fx+150},${Y(g.nose)}L${g.fx+c.bd},${Y(c.bh)}L${g.cowl},${Y(g.belt-30)}L${g.rf},${Y(c.H)}L${g.rr},${Y(c.H)}L${g.tailX},${Y(g.tailH)}L${g.rx},${Y(g.tailH-60)}L${g.rx},${Y(g.gc+120)}L${g.rx-100},${Y(g.gc)}L${g.fx+100},${Y(g.gc)}Z`}
+function glassPath(c,g){return `M${g.cowl+80},${Y(g.belt)}L${g.rf+40},${Y(c.H-60)}L${g.rr-40},${Y(c.H-60)}L${g.glassR},${Y(g.belt)}Z`}
+function manikin(c,g){
+  const r=(c.seats>=4?22:28)*Math.PI/180,l1=470,l2=480,d=.9*(l1+l2);
+  const hx=g.hipX,hy=c.hip,qx=hx-Math.sqrt(d*d-c.h30*c.h30),qy=c.hip-c.h30;
+  const dx=qx-hx,dy=qy-hy,dd=Math.hypot(dx,dy),aa=(l1*l1-l2*l2+dd*dd)/(2*dd),hh=Math.sqrt(Math.max(0,l1*l1-aa*aa));
+  const bx=hx+aa*dx/dd,by=hy+aa*dy/dd;let kx=bx-hh*dy/dd,ky=by+hh*dx/dd;
+  if(ky<by){kx=bx+hh*dy/dd;ky=by-hh*dx/dd}
+  const sx=hx+520*Math.sin(r),sy=hy+520*Math.cos(r),hdx=sx+60,hdy=sy+170,wx=hx-430,wy=hy+400;
+  return {qx,qy,s:`<path d="M${hx},${Y(hy)}L${kx},${Y(ky)}L${qx},${Y(qy)}L${qx-150},${Y(qy+130)}M${hx},${Y(hy)}L${sx},${Y(sy)}L${(sx+wx)/2-40},${Y((sy+wy)/2-120)}L${wx},${Y(wy)}" fill="none" stroke="var(--ink)" stroke-width="34" stroke-linecap="round" stroke-linejoin="round" opacity=".55"/><circle cx="${hdx}" cy="${Y(hdy)}" r="100" fill="var(--paper)" stroke="var(--ink)" stroke-width="16" opacity=".8"/><line x1="${wx-60}" y1="${Y(wy+180)}" x2="${wx+40}" y2="${Y(wy-160)}" stroke="var(--ink)" stroke-width="30" stroke-linecap="round"/>`};
+}
+function cgMark(x,y,r,col){return `<circle cx="${x}" cy="${y}" r="${r}" fill="var(--paper)" stroke="${col}" stroke-width="${r/6}"/><path d="M${x},${y-r}A${r},${r} 0 0 1 ${x+r},${y}L${x},${y}ZM${x},${y+r}A${r},${r} 0 0 1 ${x-r},${y}L${x},${y}Z" fill="${col}"/>`}
+function hMark(x,y,r,col){return `<circle cx="${x}" cy="${y}" r="${r}" fill="none" stroke="${col}" stroke-width="${r/4}"/><path d="M${x-r*1.6},${y}H${x+r*1.6}M${x},${y-r*1.6}V${y+r*1.6}" stroke="${col}" stroke-width="${r/5}"/>`}
+
+let MEAS={};try{MEAS=JSON.parse(localStorage.getItem("dcg-meas")||"{}")}catch(e){MEAS={}}
+function vis(c){
+  const g=geo(c),eyeH=c.hip+(c.seats>=4?680:660),eyeX=g.hipX+150,dashX=eyeX-c.dd,dashH=eyeH-c.gd,xb=g.fx+c.bd;
+  const aD=Math.atan(c.gd/c.dd),aB=Math.atan((eyeH-c.bh)/(eyeX-xb));
+  let ang=Math.min(aD,aB),lim=aD<aB?(c.band?"band":"dash"):"bonnet",fromEye=eyeH/Math.tan(ang),gob=fromEye-(eyeX-g.fx),meas=false;
+  const m=MEAS[c.s];
+  if(typeof m==="number"&&isFinite(m)&&m>0){gob=m*1000;fromEye=gob+(eyeX-g.fx);ang=Math.atan(eyeH/fromEye);meas=true}
+  return {g,eyeH,eyeX,dashX,dashH,xb,ang:ang*180/Math.PI,rad:ang,fromEye,gob:gob/1000,lim,meas};
+}
+function sight(c,col,cls,row){
+  const v=vis(c),g=v.g,tx=v.eyeX-v.fromEye;let x1=tx,y1=0,clip=false;
+  if(tx<VBX+60){x1=VBX+60;y1=v.eyeH*(x1-tx)/(v.eyeX-tx);clip=true}
+  const yAt=x=>v.eyeH*(x-tx)/(v.eyeX-tx);
+  const isA=cls==="dt",dash=isA?"":`stroke-dasharray="${9/S} ${5/S}"`;
+  let o="";
+  if(isA)o+=`<path d="M${g.fx},${GY}L${g.fx},${Y(yAt(g.fx))}L${x1},${Y(y1)}L${x1},${GY}Z" fill="${col}" opacity=".12"/>`;
+  o+=`<line x1="${v.eyeX}" y1="${Y(v.eyeH)}" x2="${x1}" y2="${Y(y1)}" stroke="${col}" stroke-width="${sw()*1.5}" ${dash}/>`;
+  if(clip)o+=`<path d="M${x1},${Y(y1)}l${-40},${30/S}" stroke="${col}" stroke-width="${sw()}"/>`;
+  o+=`<circle cx="${v.eyeX}" cy="${Y(v.eyeH)}" r="45" fill="${col}"/>`;
+  if(!v.meas){const ox=v.lim==="bonnet"?v.xb:v.dashX,oy=v.lim==="bonnet"?c.bh:v.dashH;o+=`<circle cx="${ox}" cy="${Y(oy)}" r="40" fill="var(--paper)" stroke="${col}" stroke-width="${sw()*1.5}"/>`;
+    if(v.lim!=="bonnet")o+=`<line x1="${v.dashX-160}" y1="${Y(v.dashH-25)}" x2="${v.dashX+60}" y2="${Y(v.dashH-25)}" stroke="${col}" stroke-width="40"/>`;}
+  const y=GY+170+row*fs()*1.4;
+  if(isA)o+=dim(Math.max(x1,VBX+60),y,g.fx,y,"")+ext(g.fx,GY,g.fx,y+60);
+  o+=lbl(VBX+80,y+fs()*1.15,`${c.s}: ${v.ang.toFixed(1)}° down, road hidden ${v.gob.toFixed(1)} m ahead${v.meas?" (measured)":clip?" (sight line continues left)":""}, limited by ${v.meas?"your measurement":v.lim==="band"?"the display band":v.lim}`,cls);
+  return o;
+}
+
+/* dimension helpers; s = px per mm */
+let S=.15;
+const fs=()=>13/S, sw=()=>1.4/S;
+function arrow(x,y,ang){const L=11/S,w=3.6/S,c=Math.cos(ang),s=Math.sin(ang);return `<path d="M${x},${y}L${x-L*c+w*s},${y-L*s-w*c}L${x-L*c-w*s},${y-L*s+w*c}Z" fill="var(--hi)"/>`}
+function dim(x1,y1,x2,y2,label,side=1){
+  const ang=Math.atan2(y2-y1,x2-x1),mx=(x1+x2)/2,my=(y1+y2)/2,horiz=Math.abs(y2-y1)<1;
+  const t=horiz?`<text class="dt" x="${mx}" y="${my-6/S}" text-anchor="middle" font-size="${fs()}" stroke-width="${4/S}">${label}</text>`:`<text class="dt" x="${mx+side*8/S}" y="${my+4/S}" text-anchor="${side>0?"start":"end"}" font-size="${fs()}" stroke-width="${4/S}">${label}</text>`;
+  return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="var(--hi)" stroke-width="${sw()}"/>${arrow(x2,y2,ang)}${arrow(x1,y1,ang+Math.PI)}${t}`;
+}
+const ext=(x1,y1,x2,y2)=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="var(--hi)" stroke-width="${sw()*.6}" stroke-dasharray="${5/S} ${3/S}"/>`;
+const lbl=(x,y,t,cls="vl",anc="start")=>`<text class="${cls}" x="${x}" y="${y}" font-size="${fs()}" text-anchor="${anc}" stroke-width="${4/S}">${t}</text>`;
+
+function drawMain(){
+  const el=document.getElementById("mainFig");
+  S=(el.clientWidth||900)/VBW;
+  const a=car(A),ga=geo(a),b=B?car(B):null,gb=b?geo(b):null;
+  let o=`<svg viewBox="${VBX} 0 ${VBW} ${VBH}" role="img" aria-label="Side and top view of ${a.n}">`;
+  o+=lbl(VBX+120,24/S+40,"Side view","vl")+lbl(VBX+120,TY-1030,"Top view","vl");
+  o+=`<line x1="${VBX}" y1="${GY}" x2="${VBX+VBW}" y2="${GY}" stroke="var(--ink)" stroke-width="${sw()}"/>`;
+  for(let x=VBX;x<VBX+VBW;x+=90)o+=`<line x1="${x}" y1="${GY}" x2="${x-60}" y2="${GY+60}" stroke="var(--faint)" stroke-width="${sw()*.7}"/>`;
+  o+=`<line x1="${VBX+60}" y1="${TY}" x2="${VBX+VBW-60}" y2="${TY}" stroke="var(--mute)" stroke-width="${sw()*.7}" stroke-dasharray="${24/S} ${5/S} ${4/S} ${5/S}"/>`;
+  /* side, car A */
+  o+=`<path d="${sidePath(a,ga)}" fill="var(--body)" stroke="var(--ink)" stroke-width="${sw()*1.4}" stroke-linejoin="round"/><path d="${glassPath(a,ga)}" fill="var(--glass)" stroke="var(--ink)" stroke-width="${sw()}"/>`;
+  if(a.band){const x0=ga.cowl+80,y0=ga.belt,x2=ga.rf+40,y2=a.H-60;o+=`<line x1="${x0}" y1="${Y(y0)}" x2="${x0+(x2-x0)*.16}" y2="${Y(y0+(y2-y0)*.16)}" stroke="var(--ink)" stroke-width="70"/>`}
+  const man=manikin(a,ga);o+=man.s;
+  for(const x of [ga.ax1,ga.ax2])o+=`<circle cx="${x}" cy="${Y(ga.R)}" r="${ga.R+45}" fill="var(--paper)" stroke="var(--ink)" stroke-width="${sw()}"/><circle cx="${x}" cy="${Y(ga.R)}" r="${ga.R}" fill="var(--tyre)"/><circle cx="${x}" cy="${Y(ga.R)}" r="${ga.rim}" fill="var(--paper)" stroke="var(--ink)" stroke-width="${sw()}"/><circle cx="${x}" cy="${Y(ga.R)}" r="40" fill="var(--ink)"/>`;
+  o+=cgMark(ga.cgX,Y(a.cgh),55,"var(--ink)")+hMark(ga.hipX,Y(a.hip),38,"var(--hi)");
+  /* top, car A */
+  o+=`<rect x="${ga.fx}" y="${TY-a.Wd/2}" width="${a.L}" height="${a.Wd}" rx="320" fill="var(--body)" stroke="var(--ink)" stroke-width="${sw()*1.4}"/>`;
+  o+=`<rect x="${ga.cowl+80}" y="${TY-a.Wd*.37}" width="${ga.glassR-ga.cowl-80}" height="${a.Wd*.74}" rx="200" fill="var(--glass)" stroke="var(--ink)" stroke-width="${sw()}"/>`;
+  for(const [x,t] of [[ga.ax1,a.tf],[ga.ax2,a.tr]])for(const sg of [-1,1])o+=`<rect x="${x-ga.R}" y="${TY+sg*t/2-a.tw/2}" width="${2*ga.R}" height="${a.tw}" rx="40" fill="var(--tyre)"/>`;
+  const seat=(x,y,op)=>`<rect x="${x-380}" y="${y-250}" width="620" height="500" rx="90" fill="var(--paper)" stroke="var(--ink)" stroke-width="${sw()}" opacity="${op}"/>`;
+  o+=seat(ga.hipX,TY+a.off,1);
+  if(a.off===0)o+=seat(ga.hipX+420,TY-620,.6)+seat(ga.hipX+420,TY+620,.6);else o+=seat(ga.hipX,TY-a.off,.6);
+  if(a.seats>=4)o+=`<rect x="${ga.hipX+620}" y="${TY-a.Wd*.33}" width="560" height="${a.Wd*.66}" rx="90" fill="var(--paper)" stroke="var(--ink)" stroke-width="${sw()}" opacity=".5"/>`;
+  o+=`<circle cx="${ga.hipX+280}" cy="${TY+a.off}" r="105" fill="var(--paper)" stroke="var(--ink)" stroke-width="16"/>`;
+  o+=cgMark(ga.cgX,TY,55,"var(--ink)")+hMark(ga.hipX,TY+a.off,38,"var(--hi)");
+  /* comparison ghost */
+  if(b){
+    const st=`fill="none" stroke="var(--cmp)" stroke-width="${sw()*1.3}" stroke-dasharray="${9/S} ${5/S}"`;
+    o+=`<path d="${sidePath(b,gb)}" ${st}/>`;
+    for(const x of [gb.ax1,gb.ax2])o+=`<circle cx="${x}" cy="${Y(gb.R)}" r="${gb.R}" ${st}/>`;
+    o+=`<rect x="${gb.fx}" y="${TY-b.Wd/2}" width="${b.L}" height="${b.Wd}" rx="320" ${st}/>`;
+    o+=hMark(gb.hipX,Y(b.hip),30,"var(--cmp)")+hMark(gb.hipX,TY+b.off,30,"var(--cmp)")+`<circle cx="${gb.cgX}" cy="${Y(b.cgh)}" r="40" fill="none" stroke="var(--cmp)" stroke-width="${sw()*1.5}"/><circle cx="${gb.cgX}" cy="${TY}" r="40" fill="none" stroke="var(--cmp)" stroke-width="${sw()*1.5}"/>`;
+  }
+  /* active dimension */
+  const d0=GY+230,d1=GY+430;
+  const vline=(x,h1,h2,t,side=1)=>dim(x,Y(h1),x,Y(h2),t,side);
+  switch(K){
+    case"wb":o+=ext(ga.ax1,Y(ga.R),ga.ax1,d1+60)+ext(ga.ax2,Y(ga.R),ga.ax2,d1+60)+dim(ga.ax1,d1,ga.ax2,d1,`${a.wb} mm`);
+      o+=ext(ga.ax1,TY+a.Wd/2+60,ga.ax1,TY+a.Wd/2+300)+ext(ga.ax2,TY+a.Wd/2+60,ga.ax2,TY+a.Wd/2+300)+dim(ga.ax1,TY+a.Wd/2+240,ga.ax2,TY+a.Wd/2+240,`${a.wb} mm`);if(b)o+=lbl(gb.ax2+60,d1+140,`${b.s}: ${b.wb}`,"ct");break;
+    case"cg":o+=ext(ga.cgX,Y(a.cgh),ga.cgX,d0+60)+ext(ga.ax1,Y(ga.R),ga.ax1,d0+60)+ext(ga.ax2,Y(ga.R),ga.ax2,d0+60)+dim(ga.ax1,d0,ga.cgX,d0,`a ${R0(a.a)}`)+dim(ga.cgX,d0,ga.ax2,d0,`b ${R0(a.b)}`);
+      o+=dim(ga.ax1,TY+a.Wd/2+240,ga.cgX,TY+a.Wd/2+240,`${R0(a.fr*100)}% front`)+dim(ga.cgX,TY+a.Wd/2+240,ga.ax2,TY+a.Wd/2+240,`${R0(100-a.fr*100)}% rear`);break;
+    case"m":{const fl=a.m*a.fr,rl=a.m*(1-a.fr),sc=.55;
+      o+=`<line x1="${ga.ax1}" y1="${Y(ga.R*2+80+fl*sc)}" x2="${ga.ax1}" y2="${Y(ga.R*2+90)}" stroke="var(--hi)" stroke-width="${3/S}"/>${arrow(ga.ax1,Y(ga.R*2+80),Math.PI/2)}${lbl(ga.ax1+60,Y(ga.R*2+80+fl*sc)+40,`${f0(fl)} kg`,"dt")}`;
+      o+=`<line x1="${ga.ax2}" y1="${Y(ga.R*2+80+rl*sc)}" x2="${ga.ax2}" y2="${Y(ga.R*2+90)}" stroke="var(--hi)" stroke-width="${3/S}"/>${arrow(ga.ax2,Y(ga.R*2+80),Math.PI/2)}${lbl(ga.ax2+60,Y(ga.R*2+80+rl*sc)+40,`${f0(rl)} kg`,"dt")}`;
+      o+=lbl(ga.cgX,d0+40,`${f0(a.m)} kg total`,"dt","middle");if(b)o+=lbl(ga.cgX,d0+40+fs()*1.3,`${b.s}: ${f0(b.m)} kg`,"ct","middle");break}
+    case"cgh":o+=ext(ga.cgX,Y(a.cgh),ga.cgX+650,Y(a.cgh))+vline(ga.cgX+600,0,a.cgh,`${a.cgh} mm`);break;
+    case"hip":o+=ext(ga.hipX,Y(a.hip),ga.hipX+750,Y(a.hip))+vline(ga.hipX+700,0,a.hip,`${a.hip} mm`);if(b)o+=lbl(gb.hipX+60,Y(b.hip)-50,`${b.s}: ${b.hip}`,"ct");break;
+    case"h30":o+=ext(ga.hipX,Y(a.hip),man.qx-260,Y(a.hip))+ext(man.qx,Y(man.qy),man.qx-260,Y(man.qy))+vline(man.qx-200,man.qy,a.hip,`${a.h30} mm`,-1);break;
+    case"rh":o+=ext(ga.hipX,Y(a.hip),ga.hipX,d0+60)+ext(ga.ax2,Y(ga.R),ga.ax2,d0+60)+dim(ga.hipX,d0,ga.ax2,d0,`${a.rh} mm`);break;
+    case"hcg":o+=ext(ga.hipX,Y(a.hip),ga.hipX,d0+60)+ext(ga.cgX,Y(a.cgh),ga.cgX,d0+60)+(Math.abs(a.hcg)>30?dim(Math.min(ga.hipX,ga.cgX),d0,Math.max(ga.hipX,ga.cgX),d0,a.hcg>=0?`hip ${a.hcg} ahead of CG`:`hip ${-a.hcg} behind CG`):lbl(ga.cgX,d0,"hip on CG","dt","middle"));
+      o+=ext(ga.hipX,TY+a.off,ga.hipX,TY+a.Wd/2+300)+ext(ga.cgX,TY,ga.cgX,TY+a.Wd/2+300)+(Math.abs(a.hcg)>30?dim(Math.min(ga.hipX,ga.cgX),TY+a.Wd/2+240,Math.max(ga.hipX,ga.cgX),TY+a.Wd/2+240,`${Math.abs(a.hcg)} mm`):"");break;
+    case"tr":{const xf=ga.fx-180,xr=ga.rx+180;o+=ext(ga.ax1,TY-a.tf/2,xf-60,TY-a.tf/2)+ext(ga.ax1,TY+a.tf/2,xf-60,TY+a.tf/2)+dim(xf,TY-a.tf/2,xf,TY+a.tf/2,`${a.tf}`,-1);
+      o+=ext(ga.ax2,TY-a.tr/2,xr+60,TY-a.tr/2)+ext(ga.ax2,TY+a.tr/2,xr+60,TY+a.tr/2)+dim(xr,TY-a.tr/2,xr,TY+a.tr/2,`${a.tr}`,1);break}
+    case"off":o+=a.off?ext(ga.hipX,TY+a.off,ga.hipX-650,TY+a.off)+dim(ga.hipX-600,TY,ga.hipX-600,TY+a.off,`${a.off} mm`,-1):lbl(ga.hipX-450,TY-80,"driver on centreline","dt","end");break;
+    case"iz":o+=`<circle cx="${ga.cgX}" cy="${TY}" r="${a.k}" fill="none" stroke="var(--hi)" stroke-width="${sw()*1.6}"/>`+dim(ga.cgX,TY,ga.cgX+a.k*.7071,TY-a.k*.7071,"")+lbl(ga.cgX,TY+Math.max(a.k,b?b.k:0,a.Wd/2)+fs()*1.6,`${a.s}: k ${R0(a.k)} mm, Iz ≈ ${f0(a.iz)} kg·m²`,"dt","middle");
+      if(b)o+=`<circle cx="${gb.cgX}" cy="${TY}" r="${b.k}" fill="none" stroke="var(--cmp)" stroke-width="${sw()*1.3}" stroke-dasharray="${9/S} ${5/S}"/>`+lbl(ga.cgX,TY+Math.max(a.k,b.k,a.Wd/2)+fs()*2.9,`${b.s}: k ${R0(b.k)} mm, Iz ≈ ${f0(b.iz)} kg·m²`,"ct","middle");break;
+    case"di":o+=`<circle cx="${ga.cgX}" cy="${TY}" r="${a.k1}" fill="none" stroke="var(--hi)" stroke-width="${sw()}" stroke-dasharray="${9/S} ${5/S}"/><circle cx="${ga.cgX}" cy="${TY}" r="${a.k}" fill="none" stroke="var(--hi)" stroke-width="${sw()*1.8}"/>`+lbl(ga.cgX,TY+Math.max(a.k1,a.Wd/2)+fs()*1.6,`index ${a.di.toFixed(2)}: k ${R0(a.k)} mm vs √(ab) ${R0(a.k1)} mm`,"dt","middle");break;
+    case"dva":case"gob":o+=sight(a,"var(--hi)","dt",0)+(b?sight(b,"var(--cmp)","ct",1):"");break;
+    case"ssf":case"roll":o+=lbl(ga.cgX,d0+40,K==="ssf"?"see front view":"see front view, body at 1 g","dt","middle");break;
+  }
+  o+=`</svg>`;el.innerHTML=o;
+}
+
+/* front view */
+const FX=-1400,FW=2800,FG=1800,FH=2280;let FS=.12;
+let rollAnim=0;
+function drawFront(){
+  const el=document.getElementById("frontFig");FS=(el.clientWidth||340)/FW;
+  const sv=S;S=FS;
+  const a=car(A),ga=geo(a),b=B?car(B):null,gb=b?geo(b):null,Yf=h=>FG-h;
+  const T=(a.tf+a.tr)/2,rcY=Yf(90);
+  let o=`<svg viewBox="${FX} 0 ${FW} ${FH}" role="img" aria-label="Front view of ${a.n}">`;
+  o+=lbl(FX+80,20/S+30,"Front view (LHD driver on right)","vl");
+  o+=`<line x1="${FX}" y1="${FG}" x2="${FX+FW}" y2="${FG}" stroke="var(--ink)" stroke-width="${sw()}"/>`;
+  const body=`<rect x="${-a.Wd/2}" y="${Yf(ga.belt)}" width="${a.Wd}" height="${ga.belt-ga.gc}" rx="120" fill="var(--body)" stroke="var(--ink)" stroke-width="${sw()*1.4}"/><path d="M${-a.Wd*.43},${Yf(ga.belt)}L${-a.Wd*.31},${Yf(a.H)}L${a.Wd*.31},${Yf(a.H)}L${a.Wd*.43},${Yf(ga.belt)}Z" fill="var(--glass)" stroke="var(--ink)" stroke-width="${sw()}"/><path d="M${a.off},${Yf(a.hip)}L${a.off},${Yf(a.hip+480)}" stroke="var(--ink)" stroke-width="40" stroke-linecap="round" opacity=".55"/><circle cx="${a.off}" cy="${Yf(a.hip+640)}" r="100" fill="var(--paper)" stroke="var(--ink)" stroke-width="16"/>${hMark(a.off,Yf(a.hip),38,"var(--hi)")}${cgMark(0,Yf(a.cgh),55,"var(--ink)")}`;
+  o+=`<g id="rollG" transform="rotate(${K==="roll"?rollAnim:0} 0 ${rcY})">${body}</g>`;
+  for(const sg of [-1,1])o+=`<rect x="${sg*T/2-a.tw/2}" y="${Yf(2*ga.R)}" width="${a.tw}" height="${2*ga.R}" rx="50" fill="var(--tyre)"/>`;
+  if(b){const st=`fill="none" stroke="var(--cmp)" stroke-width="${sw()*1.3}" stroke-dasharray="${9/S} ${5/S}"`,Tb=(b.tf+b.tr)/2;
+    o+=`<path d="M${-b.Wd/2},${Yf(gb.gc)}L${-b.Wd/2},${Yf(gb.belt)}L${-b.Wd*.31},${Yf(b.H)}L${b.Wd*.31},${Yf(b.H)}L${b.Wd/2},${Yf(gb.belt)}L${b.Wd/2},${Yf(gb.gc)}Z" ${st}/>`;
+    for(const sg of [-1,1])o+=`<rect x="${sg*Tb/2-b.tw/2}" y="${Yf(2*gb.R)}" width="${b.tw}" height="${2*gb.R}" rx="50" ${st}/>`;
+    o+=`<circle cx="0" cy="${Yf(b.cgh)}" r="40" fill="none" stroke="var(--cmp)" stroke-width="${sw()*1.5}"/>`+hMark(b.off,Yf(b.hip),30,"var(--cmp)");}
+  const dy=FG+200;
+  switch(K){
+    case"tr":o+=ext(-a.tf/2,FG,-a.tf/2,dy+60)+ext(a.tf/2,FG,a.tf/2,dy+60)+dim(-a.tf/2,dy,a.tf/2,dy,`front ${a.tf} mm`);break;
+    case"cgh":o+=ext(0,Yf(a.cgh),-a.Wd/2-260,Yf(a.cgh))+dim(-a.Wd/2-200,FG,-a.Wd/2-200,Yf(a.cgh),`${a.cgh}`,-1);break;
+    case"hip":o+=ext(a.off,Yf(a.hip),a.Wd/2+260,Yf(a.hip))+dim(a.Wd/2+200,FG,a.Wd/2+200,Yf(a.hip),`${a.hip}`,1);break;
+    case"off":o+=ext(0,Yf(a.H+40),0,Yf(a.H+260))+ext(a.off,Yf(a.hip+760),a.off,Yf(a.H+260))+(a.off?dim(0,Yf(a.H+200),a.off,Yf(a.H+200),`${a.off} mm`):lbl(0,Yf(a.H+200),"0 mm, central","dt","middle"));break;
+    case"ssf":{const ang=Math.atan(T/2/a.cgh)*180/Math.PI;o+=`<path d="M${-T/2},${FG}L0,${Yf(a.cgh)}L${T/2},${FG}" fill="none" stroke="var(--hi)" stroke-width="${sw()*1.6}"/>`+ext(0,Yf(a.cgh),0,dy+60)+ext(T/2,FG,T/2,dy+60)+dim(0,dy,T/2,dy,`T/2 ${R0(T/2)}`)+lbl(-T/2-60,Yf(a.cgh)-60,`T/2h = ${a.ssf.toFixed(2)}, tip angle ${ang.toFixed(0)}°`,"dt","start");break}
+    case"roll":o+=lbl(0,dy+40,`${a.roll.toFixed(1)}° body roll at 1 g`,"dt","middle")+(b?lbl(0,dy+40+fs()*1.3,`${b.s}: ${b.roll.toFixed(1)}°`,"ct","middle"):"");break;
+    case"dva":case"gob":case"wb":case"cg":case"m":case"h30":case"rh":case"hcg":case"iz":case"di":o+=lbl(0,dy+40,"see side and top views","vl","middle");break;
+  }
+  o+=`</svg>`;el.innerHTML=o;S=sv;
+}
+
+function startRoll(){
+  const a=car(A),target=a.roll,g=document.getElementById("rollG");if(!g)return;
+  const rcY=FG-90,reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if(reduce){rollAnim=target;g.setAttribute("transform",`rotate(${target} 0 ${rcY})`);return}
+  const t0=performance.now(),run=t=>{const p=Math.min(1,(t-t0)/700),e=1-(1-p)**3;rollAnim=target*e;const el=document.getElementById("rollG");if(el)el.setAttribute("transform",`rotate(${rollAnim} 0 ${rcY})`);if(p<1&&K==="roll")requestAnimationFrame(run)};
+  rollAnim=0;requestAnimationFrame(run);
+}
+
+function rankText(p,c){
+  if(p.lb===null)return "";
+  const vals=CARS.map(p.v).sort((x,y)=>p.lb?x-y:y-x),pos=vals.findIndex(v=>v===p.v(c))+1;
+  const word=p.lb?(pos===1?"lowest":`${ord(pos)} lowest`):(pos===1?"highest":`${ord(pos)} highest`);
+  return `${word} of ${CARS.length}. Lower is ${p.lb?"better":"worse"} here.`;
+}
+const show=(p,c)=>(p.show?p.show(c):(typeof p.v(c)==="number"&&p.v(c)>999?f0(p.v(c)):R0(p.v(c))));
+
+function drawSide(){
+  const a=car(A),b=B?car(B):null;
+  document.getElementById("params").innerHTML=P.map(p=>`<button data-k="${p.k}" aria-pressed="${p.k===K}"><span>${p.l}${p.e?' <span class="e">≈</span>':""}</span><b>${show(p,a)}${p.u&&p.u!=="°/g"?"":""}${b?`<small>${show(p,b)}</small>`:""}</b></button>`).join("");
+  const p=P.find(x=>x.k===K);
+  document.getElementById("exp").innerHTML=`<h3>${p.l}: ${show(p,a)} ${p.u}${b?` <span style="color:var(--cmp)">vs ${show(p,b)}</span>`:""}</h3><p>${p.x}</p><p class="rk">${a.s}: ${rankText(p,a)}${p.e?(vis(a).meas&&(K==="dva"||K==="gob")?" Using your measurement.":" Estimated value."):""}</p>`+((K==="dva"||K==="gob")?`<form class="mf" id="mf"><label for="mIn">Your measured road hidden ahead for ${a.s} (m)</label><div><input id="mIn" type="number" step="0.1" min="0.1" max="30" inputmode="decimal" value="${MEAS[a.s]??""}"><button type="submit">Use</button>${MEAS[a.s]!=null?'<button type="button" id="mClr">Clear</button>':""}</div></form>`:"");
+  const tall=a.tall==="tight"?'<span class="bad">tight</span>':a.tall;
+  document.getElementById("tb").innerHTML=`<h2>${a.n}</h2><table><tr><td>Layout</td><td>${LAY[a.lay]}</td></tr><tr><td>Seats</td><td>${a.sl}</td></tr><tr><td>L × W × H</td><td>${f0(a.L)} × ${f0(a.Wd)} × ${f0(a.H)} mm</td></tr><tr><td>Weight</td><td>${f0(a.m)} kg</td></tr><tr><td>Wheels</td><td>${a.wh} in, ${a.tw} mm front tyres</td></tr><tr><td>Steering</td><td>${a.ltl.toFixed(1)} turns lock-to-lock ≈</td></tr><tr><td>Visibility</td><td>${a.vis}/5 ≈</td></tr><tr><td>Fit for 190 cm+</td><td>${tall} ≈</td></tr><tr><td>Price (NL)</td><td>${a.pr}</td></tr><tr><td>Driver score</td><td><b>${R0(a.score)}/100</b>, ${ord(a.srank)} of ${CARS.length}</td></tr></table><p class="note">Scale: all cars at the same scale, front axles aligned. ≈ marks estimates.</p>`;
+}
+
+function chips(){
+  document.getElementById("chips").innerHTML=CARS.map(c=>`<button data-s="${c.s}" aria-pressed="${c.s===A}"${c.s===B?' class="isb"':""}>${c.s}</button>`).join("");
+  document.getElementById("cmpSel").innerHTML=`<option value="">None</option>`+CARS.filter(c=>c.s!==A).map(c=>`<option value="${c.s}"${c.s===B?" selected":""}>${c.n}</option>`).join("");
+}
+function all(){chips();drawSide();drawMain();drawFront();if(K==="roll")startRoll()}
+
+document.getElementById("chips").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;A=b.dataset.s;if(B===A)B="";all()});
+document.getElementById("cmpSel").addEventListener("change",e=>{B=e.target.value;all()});
+document.getElementById("params").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;K=b.dataset.k;all()});
+document.getElementById("exp").addEventListener("submit",e=>{e.preventDefault();const v=parseFloat(document.getElementById("mIn").value);if(isFinite(v)&&v>0&&v<=30){MEAS[A]=v;try{localStorage.setItem("dcg-meas",JSON.stringify(MEAS))}catch(er){}all()}});
+document.getElementById("exp").addEventListener("click",e=>{if(e.target.id==="mClr"){delete MEAS[A];try{localStorage.setItem("dcg-meas",JSON.stringify(MEAS))}catch(er){}all()}});
+let rt;const ro=new ResizeObserver(()=>{clearTimeout(rt);rt=setTimeout(()=>{drawMain();drawFront()},60)});
+ro.observe(document.getElementById("mainFig"));ro.observe(document.getElementById("frontFig"));
+all();
+window.DCG={CARS,vis,geo,LAY};
+}
+
+</script>
+<script>
+{
+const D=window.DCG,CARS=D.CARS,vis=D.vis,LAY=D.LAY;
+const esc=v=>String(v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const R0=Math.round,f0=v=>R0(v).toLocaleString("en-GB");
+const MET=[
+{k:"m",l:"Weight",g:"mass",d:-1,w:25,v:c=>c.m},{k:"iz",l:"Yaw inertia",g:"mass",d:-1,w:15,v:c=>c.iz},{k:"di",l:"Mass centralisation",g:"mass",d:-1,w:5,v:c=>c.di},
+{k:"hip",l:"Hip height",g:"seat",d:-1,w:10,v:c=>c.hip},{k:"h30",l:"Hip-to-heel",g:"seat",d:-1,w:15,v:c=>c.h30},
+{k:"roll",l:"Roll gradient",g:"chassis",d:-1,w:10,v:c=>c.roll},{k:"ltl",l:"Steering lock-to-lock",g:"chassis",d:-1,w:8,v:c=>c.ltl},{k:"ssf",l:"Track vs CG height",g:"chassis",d:1,w:7,v:c=>c.ssf},
+{k:"vis",l:"Visibility rating",g:"vis",d:1,w:5,v:c=>c.vis},{k:"gob",l:"Forward vision (road hidden)",g:"vis",d:-1,w:0,v:c=>vis(c).gob}];
+const DEFW=Object.fromEntries(MET.map(x=>[x.k,x.w]));let W={...DEFW};
+const G=["mass","seat","chassis","vis"];
+const F={seats:"any",price:"any",layout:"any",tall:false,nw:false};
+const cls=c=>c.pk<=60?"budget":c.pk<=200?"premium":"hyper";
+function score(){
+  const sw=MET.reduce((s,x)=>s+(+W[x.k]||0),0)||1,out=new Map();
+  const rng=Object.fromEntries(MET.map(x=>{const v=CARS.map(x.v);return [x.k,[Math.min(...v),Math.max(...v)]]}));
+  for(const c of CARS){const p={mass:0,seat:0,chassis:0,vis:0};for(const x of MET){const [lo,hi]=rng[x.k];let t=hi===lo?1:(x.v(c)-lo)/(hi-lo);if(x.d<0)t=1-t;p[x.g]+=t*(+W[x.k]||0)/sw*100}out.set(c,{p,t:G.reduce((s,g)=>s+p[g],0)})}
+  return out;
+}
+function pass(c){
+  if(F.seats==="2"&&c.seats>3)return false;if(F.seats==="4"&&c.seats<4)return false;
+  if(F.price!=="any"&&cls(c)!==F.price)return false;if(F.layout!=="any"&&c.lay!==F.layout)return false;
+  if(F.tall&&c.tall==="tight")return false;if(F.nw&&!c.nw)return false;return true;
+}
+let SC=score();
+function renderRank(){
+  SC=score();
+  const shown=CARS.filter(pass).sort((a,b)=>SC.get(b).t-SC.get(a).t),fd=document.getElementById("find");
+  if(shown.length>1)fd.innerHTML=`<b>${esc(shown[0].n)}</b> leads this selection, ${R0(SC.get(shown[0]).t-SC.get(shown[1]).t)} points ahead of ${esc(shown[1].n)}.`;
+  else fd.textContent=shown.length?`Only ${shown[0].n} matches these filters.`:"No cars match these filters.";
+  document.getElementById("bars").innerHTML=shown.map(c=>{const s=SC.get(c);return `<div class="row"><div class="nm">${esc(c.s)}<small>${esc(LAY[c.lay])} · ${esc(c.pr)}</small></div><div class="track" role="img" aria-label="${esc(c.n)} ${R0(s.t)} of 100">${G.map(g=>`<span style="width:${s.p[g].toFixed(2)}%;background:var(--${g})"></span>`).join("")}</div><div class="v">${R0(s.t)}</div></div>`}).join("")||"";
+  for(const id of ["seats","price","layout"])document.getElementById("f-"+id).value=F[id];
+  document.getElementById("f-tall").checked=F.tall;document.getElementById("f-new").checked=F.nw;
+}
+document.getElementById("sliders").innerHTML=MET.map(x=>`<div class="sl"><label for="w-${x.k}"><i style="background:var(--${x.g})"></i>${x.l}</label><output id="o-${x.k}">${W[x.k]}</output><input type="range" id="w-${x.k}" min="0" max="30" step="1" value="${W[x.k]}"></div>`).join("");
+document.getElementById("sliders").addEventListener("input",e=>{const k=e.target.id.slice(2);W[k]=+e.target.value;document.getElementById("o-"+k).textContent=W[k];renderRank();renderTables()});
+document.getElementById("resetW").addEventListener("click",()=>{W={...DEFW};for(const x of MET){document.getElementById("w-"+x.k).value=W[x.k];document.getElementById("o-"+x.k).textContent=W[x.k]}renderRank();renderTables()});
+const PRE={all:{},two:{seats:"2"},four:{seats:"4"},budget:{price:"budget"},lux:{price:"premium"},hyper:{price:"hyper"},daily:{seats:"4",tall:true}};
+const press=p=>document.querySelectorAll("#presets button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.p===p));
+document.getElementById("presets").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;Object.assign(F,{seats:"any",price:"any",layout:"any",tall:false,nw:false},PRE[b.dataset.p]);press(b.dataset.p);renderRank()});
+for(const id of ["seats","price","layout"])document.getElementById("f-"+id).addEventListener("change",e=>{F[id]=e.target.value;press("");renderRank()});
+document.getElementById("f-tall").addEventListener("change",e=>{F.tall=e.target.checked;press("");renderRank()});
+document.getElementById("f-new").addEventListener("change",e=>{F.nw=e.target.checked;press("");renderRank()});
+
+/* tables: [label, sort value, text, estimated, bad?] */
+const flow=c=>{const v=vis(c),h=v.eyeH/1000,d=v.fromEye/1000;return 27.78*h/(d*d+h*h)*180/Math.PI};
+const LIM={dash:"dash top",band:"display band",bonnet:"bonnet edge"};
+const T={
+ "t-spec":{s:"Weight kg",d:1,c:[["Car",c=>c.n,c=>esc(c.n)],["Layout",c=>c.lay,c=>LAY[c.lay]],["Seats",c=>c.seats,c=>esc(c.sl)],["Price (NL)",c=>c.pk,c=>esc(c.pr)],["Wheelbase",c=>c.wb,c=>f0(c.wb)],["Length",c=>c.L,c=>f0(c.L)],["Width",c=>c.Wd,c=>f0(c.Wd)],["Height",c=>c.H,c=>f0(c.H)],["Weight kg",c=>c.m,c=>f0(c.m)],["Front %",c=>c.fr,c=>R0(c.fr*100)+(c.s==="T.50"?" ≈":"")],["Track front",c=>c.tf,c=>c.tf],["Track rear",c=>c.tr,c=>c.tr],["Wheels in",c=>parseFloat(c.wh),c=>esc(c.wh)],["Front tyre mm",c=>c.tw,c=>c.tw]]},
+ "t-geo":{s:"score",d:-1,c:[["Car",c=>c.n,c=>esc(c.n)],["Driver score",c=>SC.get(c).t,c=>R0(SC.get(c).t)],["Hip height",c=>c.hip,c=>c.hip,1],["Hip-to-heel",c=>c.h30,c=>c.h30,1],["Hip ahead of rear axle",c=>c.rh,c=>f0(c.rh),1],["Hip vs CG",c=>c.hcg,c=>c.hcg>=0?c.hcg+" ahead":(-c.hcg)+" behind",1],["CG height",c=>c.cgh,c=>c.cgh,1],["Centra­lisation",c=>c.di,c=>c.di.toFixed(2),1],["Yaw inertia kg·m²",c=>c.iz,c=>f0(c.iz),1],["k mm",c=>c.k,c=>R0(c.k),1],["Track vs CG",c=>c.ssf,c=>c.ssf.toFixed(2),1],["Roll °/g",c=>c.roll,c=>c.roll.toFixed(1),1],["Lock-to-lock",c=>c.ltl,c=>c.ltl.toFixed(1),1],["Seat offset",c=>c.off,c=>c.off,1],["Visibility /5",c=>c.vis,c=>c.vis,1],["Fit 190 cm+",c=>c.tall,c=>c.tall,1,c=>c.tall==="tight"]]},
+ "t-sight":{s:"Car",d:1,c:[["Car",c=>c.n,c=>esc(c.n)],["Eye height",c=>vis(c).eyeH,c=>R0(vis(c).eyeH),1],["Eye above dash",c=>c.gd,c=>c.gd,1],["Dash ahead of eye",c=>c.dd,c=>c.dd,1],["Bonnet edge height",c=>c.bh,c=>c.bh,1],["Bonnet edge from bumper",c=>c.bd,c=>c.bd,1],["Eye to bumper",c=>vis(c).eyeX-vis(c).g.fx,c=>f0(vis(c).eyeX-vis(c).g.fx),1],["Down-vision °",c=>vis(c).ang,c=>vis(c).ang.toFixed(1),1],["Road hidden m",c=>vis(c).gob,c=>vis(c).gob.toFixed(1),1]]},
+ "t-speed":{s:"Nearest road flow °/s",d:-1,c:[["Car",c=>c.n,c=>esc(c.n)],["Eye height m",c=>vis(c).eyeH,c=>(vis(c).eyeH/1000).toFixed(2),1],["Global flow rate (eye heights/s)",c=>27.78/(vis(c).eyeH/1000),c=>(27.78/(vis(c).eyeH/1000)).toFixed(1),1],["Road first visible (m from eye)",c=>vis(c).fromEye,c=>(vis(c).fromEye/1000).toFixed(1),1],["Nearest road flow °/s",c=>flow(c),c=>flow(c).toFixed(0),1],["Flow index (T.50 = 100)",c=>flow(c),c=>R0(flow(c)/flow(CARS[0])*100),1]]},
+ "t-vis":{s:"Road hidden ahead",d:1,c:[["Car",c=>c.n,c=>esc(c.n)],["Seats",c=>c.seats,c=>esc(c.sl)],["Down-vision",c=>vis(c).ang,c=>vis(c).ang.toFixed(1)+"°",1],["Road hidden ahead",c=>vis(c).gob,c=>vis(c).gob.toFixed(1)+" m",1],["Limited by",c=>vis(c).lim,c=>vis(c).meas?"your measurement":LIM[vis(c).lim]]]}
+};
+for(const t of Object.values(T))if(t.s==="score")t.s="Driver score";
+function renderTables(){
+  for(const [id,t] of Object.entries(T)){
+    const i=Math.max(0,t.c.findIndex(x=>x[0]===t.s)),col=t.c[i];
+    const rows=[...CARS].sort((a,b)=>{const x=col[1](a),y=col[1](b);return (typeof x==="string"?x.localeCompare(y):x-y)*t.d});
+    document.getElementById(id).innerHTML=`<thead><tr>${t.c.map((x,j)=>`<th data-j="${j}"${x[3]?' class="e"':""}${j===i?` aria-sort="${t.d<0?"descending":"ascending"}"`:""}>${x[0]}</th>`).join("")}</tr></thead><tbody>${rows.map(c=>`<tr>${t.c.map(x=>`<td${x[4]&&x[4](c)?' class="bad"':""}>${x[2](c)}</td>`).join("")}</tr>`).join("")}</tbody>`;
+  }
+}
+for(const id of Object.keys(T))document.getElementById(id).addEventListener("click",e=>{const th=e.target.closest("th");if(!th)return;const t=T[id],x=t.c[+th.dataset.j];if(t.s===x[0])t.d=-t.d;else{t.s=x[0];t.d=typeof x[1](CARS[0])==="string"?1:-1}renderTables()});
+const raw=CARS.map(c=>{const o={};for(const k of ["n","lay","seats","sl","pr","pk","nw","wb","L","Wd","H","m","fr","tf","tr","fo","wh","tw","hip","h30","rh","cgh","di","roll","ltl","off","vis","tall","gd","dd","bh","bd","band"])if(c[k]!==undefined)o[k]=c[k];o.derived={iz:c.iz,k:R0(c.k),hcg:c.hcg,ssf:+c.ssf.toFixed(3),downVisionDeg:+vis(c).ang.toFixed(1),roadHiddenM:+vis(c).gob.toFixed(2)};return o});
+const json=JSON.stringify({units:"mm, kg, deg; fr = front weight fraction; estimates: hip,h30,rh,cgh,di,roll,ltl,off,vis,tall,gd,dd,bh,bd",cars:raw},null,1);
+document.getElementById("json").textContent=json;
+document.getElementById("copyJson").addEventListener("click",e=>{navigator.clipboard?.writeText(json).then(()=>{e.target.textContent="Copied"},()=>{e.target.textContent="Select the text below to copy"}).catch(()=>{})});
+document.getElementById("exp").addEventListener("submit",()=>setTimeout(()=>{renderRank();renderTables()},0));
+document.getElementById("exp").addEventListener("click",e=>{if(e.target.id==="mClr")setTimeout(()=>{renderRank();renderTables()},0)});
+renderRank();renderTables();
+}
+
+</script>
+</body>
+</html>
